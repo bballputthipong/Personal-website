@@ -3,6 +3,8 @@ import { Book, Dumbbell, Mountain, Plane } from 'lucide-react'
 
 const prisma = new PrismaClient()
 
+export const dynamic = 'force-dynamic'
+
 const iconMap: Record<string, any> = {
     'Book': Book,
     'Run': Dumbbell,
