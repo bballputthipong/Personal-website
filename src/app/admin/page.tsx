@@ -2,6 +2,8 @@ import { PrismaClient } from '@prisma/client'
 
 const prisma = new PrismaClient()
 
+export const dynamic = 'force-dynamic';
+
 export default async function AdminDashboard() {
     const articlesCount = await prisma.article.count()
     const portfolioCount = await prisma.portfolio.count()
