@@ -18,18 +18,20 @@ const getArticles = async () => {
 export default async function InsightsPage() {
     const articles = await getArticles()
 
-    // Group by category (optional for advanced UI, sticking to a list for now)
     return (
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-            <div className="mb-12">
-                <h1 className="text-4xl font-serif font-bold text-white mb-4">Insights & Strategy</h1>
-                <p className="text-xl text-slate-300 font-light max-w-3xl">
-                    Deep-dives into macroeconomic trends, financial markets, and data-driven corporate strategy.
-                </p>
-            </div>
+        <div className="min-h-screen pb-20 pt-8" style={{ background: '#F8F4EC', color: '#1A1A1A' }}>
+            <div className="max-w-[1000px] mx-auto px-6">
+                <header className="mb-12 border-b-2 border-[#1A1A1A] pb-8 pt-4">
+                    <h1 className="mb-4 leading-[1.08] tracking-[-1px]" style={{ fontFamily: 'var(--font-playfair), serif', fontWeight: 900, fontSize: 'clamp(36px, 5vw, 56px)' }}>
+                        Insights & Strategy
+                    </h1>
+                    <p style={{ fontFamily: 'var(--font-source-serif), serif', fontSize: '20px', fontWeight: 300, color: '#555', fontStyle: 'italic', maxWidth: '700px' }}>
+                        Deep-dives into macroeconomic trends, financial markets, and data-driven corporate strategy.
+                    </p>
+                </header>
 
-            {/* Interactive Category Filter Component */}
-            <InsightsFilter articles={articles} />
+                <InsightsFilter articles={articles} />
+            </div>
         </div>
     )
 }
