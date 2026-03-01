@@ -1,6 +1,8 @@
 import { PrismaClient } from '@prisma/client'
 import { FileDown, ChevronRight } from 'lucide-react'
 
+export const dynamic = 'force-dynamic';
+
 const prisma = new PrismaClient()
 
 export default async function PortfolioPage() {

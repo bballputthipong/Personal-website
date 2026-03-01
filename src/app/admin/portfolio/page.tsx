@@ -3,6 +3,8 @@ import { deletePortfolio } from '@/app/actions/portfolio'
 import { Trash2 } from 'lucide-react'
 import AdminPortfolioForm from './AdminPortfolioForm'
 
+export const dynamic = 'force-dynamic';
+
 const prisma = new PrismaClient()
 
 export default async function AdminPortfolioPage() {

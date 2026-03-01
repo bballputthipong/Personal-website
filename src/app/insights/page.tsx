@@ -1,14 +1,22 @@
-import { PrismaClient } from '@prisma/client'
 import Link from 'next/link'
 import { format } from 'date-fns'
-import InsightsFilter from './InsightsFilter'
+import { ArrowRight, Calendar, Clock, BookOpen, Quote } from "lucide-react";
+import { PrismaClient } from '@prisma/client'
+import { Suspense } from "react";
+import InsightsFilter from "./InsightsFilter";
 
 const prisma = new PrismaClient()
 
-export default async function InsightsPage() {
-    const articles = await prisma.article.findMany({
+export const dynamic = 'force-dynamic';
+
+const getArticles = async () => {
+    return await prisma.article.findMany({
         orderBy: { createdAt: 'desc' }
     })
+}
+
+export default async function InsightsPage() {
+    const articles = await getArticles()
 
     // Group by category (optional for advanced UI, sticking to a list for now)
     return (

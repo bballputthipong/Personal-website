@@ -1,7 +1,9 @@
-import { PrismaClient } from '@prisma/client'
-import { deleteLife } from '@/app/actions/life'
 import { Trash2 } from 'lucide-react'
-import AdminLifeForm from './AdminLifeForm'
+import AdminLifeForm from "./AdminLifeForm";
+import { PrismaClient } from '@prisma/client';
+import { deleteLife } from '@/app/actions/life';
+
+export const dynamic = 'force-dynamic';
 
 const prisma = new PrismaClient()
 
