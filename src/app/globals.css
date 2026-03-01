@@ -1,0 +1,23 @@
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+
+@theme {
+  --font-serif: var(--font-playfair);
+  --font-sans: var(--font-inter);
+
+  --color-background: #040b16;
+  --color-foreground: #ffffff;
+  --color-primary: #007bff;
+  --color-accent: #b026ff;
+  --color-surface: #0a1526;
+  --color-surface-hover: #10203a;
+  --color-border: #1e293b;
+}
+
+@layer base {
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-inter), sans-serif;
+  }
+}

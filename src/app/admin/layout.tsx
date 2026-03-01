@@ -1,0 +1,46 @@
+import Link from 'next/link'
+import { LayoutDashboard, FileText, Briefcase, Activity } from 'lucide-react'
+
+const adminLinks = [
+    { name: 'Dashboard', href: '/admin', icon: LayoutDashboard },
+    { name: 'Insights', href: '/admin/articles', icon: FileText },
+    { name: 'Portfolio', href: '/admin/portfolio', icon: Briefcase },
+    { name: 'Personal Life', href: '/admin/life', icon: Activity },
+]
+
+export default function AdminLayout({
+    children,
+}: {
+    children: React.ReactNode
+}) {
+    return (
+        <div className="flex min-h-[calc(100vh-80px)] mt-20 bg-[#040b16]">
+            {/* Sidebar */}
+            <aside className="w-64 bg-[#0a1526] border-r border-[#1e293b] hidden md:block">
+                <div className="p-6">
+                    <h2 className="text-xl font-serif font-bold text-white mb-6">CMS Admin</h2>
+                    <nav className="space-y-2">
+                        {adminLinks.map((link) => {
+                            const Icon = link.icon
+                            return (
+                                <Link
+                                    key={link.name}
+                                    href={link.href}
+                                    className="flex items-center space-x-3 text-slate-300 hover:text-white hover:bg-[#10203a] rounded-lg px-4 py-3 transition-colors"
+                                >
+                                    <Icon size={20} />
+                                    <span>{link.name}</span>
+                                </Link>
+                            )
+                        })}
+                    </nav>
+                </div>
+            </aside>
+
+            {/* Main Content */}
+            <main className="flex-1 p-8 overflow-y-auto">
+                {children}
+            </main>
+        </div>
+    )
+}
