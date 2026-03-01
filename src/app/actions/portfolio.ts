@@ -23,7 +23,7 @@ export async function createPortfolio(formData: FormData) {
 
     if (pdfFile && pdfFile.name && pdfFile.size > 0) {
         const filename = `pdf_${Date.now()}_${pdfFile.name.replace(/[^a-zA-Z0-9.]/g, '_')}`
-        const blob = await put(`portfolio/${filename}`, pdfFile, { access: 'private', contentType: 'application/pdf' })
+        const blob = await put(`portfolio/${filename}`, pdfFile, { access: 'public', contentType: 'application/pdf' })
         pdfAttachmentUrl = blob.url
     }
 

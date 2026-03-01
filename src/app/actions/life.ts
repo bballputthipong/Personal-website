@@ -22,7 +22,7 @@ export async function createLife(formData: FormData) {
 
     if (imageFile && imageFile.name && imageFile.size > 0) {
         const filename = `img_${Date.now()}_${imageFile.name.replace(/[^a-zA-Z0-9.]/g, '_')}`
-        const blob = await put(`life/${filename}`, imageFile, { access: 'private' })
+        const blob = await put(`life/${filename}`, imageFile, { access: 'public' })
         imageUrl = blob.url
     }
 

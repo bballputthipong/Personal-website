@@ -12,7 +12,7 @@ export async function POST(request: Request) {
 
         const filename = `img_${Date.now()}_${file.name.replace(/[^a-zA-Z0-9.]/g, '_')}`
 
-        const blob = await put(`articles/${filename}`, file, { access: 'private' });
+        const blob = await put(`articles/${filename}`, file, { access: 'public' });
 
         return NextResponse.json({ url: blob.url })
     } catch (e) {

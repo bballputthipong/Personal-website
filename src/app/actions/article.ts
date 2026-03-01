@@ -21,13 +21,13 @@ export async function createArticle(formData: FormData) {
 
     if (imageFile && imageFile.name && imageFile.size > 0) {
         const filename = `img_${Date.now()}_${imageFile.name.replace(/[^a-zA-Z0-9.]/g, '_')}`
-        const blob = await put(`articles/${filename}`, imageFile, { access: 'private', contentType: imageFile.type || 'image/jpeg' })
+        const blob = await put(`articles/${filename}`, imageFile, { access: 'public', contentType: imageFile.type || 'image/jpeg' })
         coverImageUrl = blob.url
     }
 
     if (pdfFile && pdfFile.name && pdfFile.size > 0) {
         const filename = `pdf_${Date.now()}_${pdfFile.name.replace(/[^a-zA-Z0-9.]/g, '_')}`
-        const blob = await put(`articles/${filename}`, pdfFile, { access: 'private', contentType: 'application/pdf' })
+        const blob = await put(`articles/${filename}`, pdfFile, { access: 'public', contentType: 'application/pdf' })
         pdfUrl = blob.url
     }
 

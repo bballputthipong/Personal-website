@@ -7,7 +7,7 @@ import { useEditor, EditorContent } from '@tiptap/react'
 import StarterKit from '@tiptap/starter-kit'
 import Image from '@tiptap/extension-image'
 
-const MenuBar = ({ editor }: { editor: any }) => {
+const MenuBar = ({ editor, isUploading, setIsUploading }: { editor: any, isUploading: boolean, setIsUploading: (b: boolean) => void }) => {
     if (!editor) {
         return null
     }
@@ -21,7 +21,7 @@ const MenuBar = ({ editor }: { editor: any }) => {
                 const file = input.files[0]
                 const formData = new FormData()
                 formData.append('image', file)
-
+                setIsUploading(true)
                 try {
                     const res = await fetch('/api/upload', {
                         method: 'POST',
@@ -34,6 +34,9 @@ const MenuBar = ({ editor }: { editor: any }) => {
                     }
                 } catch (err) {
                     console.error('Upload failed', err)
+                    alert('Image upload failed. Please try again.')
+                } finally {
+                    setIsUploading(false)
                 }
             }
         }
@@ -83,9 +86,11 @@ const MenuBar = ({ editor }: { editor: any }) => {
             <button
                 type="button"
                 onClick={addImage}
-                className="p-2 rounded hover:bg-[#334155] text-slate-400"
+                disabled={isUploading}
+                className={`p-2 rounded hover:bg-[#334155] ${isUploading ? 'opacity-50 cursor-not-allowed text-white' : 'text-slate-400'}`}
+                title="Upload Inline Image"
             >
-                <ImageIcon size={16} />
+                {isUploading ? <span className="text-xs font-semibold">Uploading...</span> : <ImageIcon size={16} />}
             </button>
         </div>
     )
@@ -95,6 +100,7 @@ export default function AdminArticleForm() {
     const [title, setTitle] = useState('')
     const [category, setCategory] = useState('')
     const [isGenerating, setIsGenerating] = useState(false)
+    const [isUploadingImage, setIsUploadingImage] = useState(false)
 
     const [status, setStatus] = useState<{ type: 'success' | 'error', message: string } | null>(null)
     const [isPublishing, setIsPublishing] = useState(false)
@@ -217,9 +223,10 @@ export default function AdminArticleForm() {
             </div>
             <div>
                 <label className="block text-sm font-medium text-slate-300 mb-2">Content (Rich Text)</label>
+                <p className="text-xs text-slate-500 mb-2">You can type naturally, and use the toolbar below to bold, italicize, or upload images directly into your text. The formatting will be preserved on the public article page.</p>
                 <div className="bg-[#10203a] border border-[#1e293b] rounded-lg overflow-hidden flex flex-col">
-                    <MenuBar editor={editor} />
-                    <div className="bg-[#10203a] p-4 text-white min-h-[300px] overflow-y-auto tiptap-container">
+                    <MenuBar editor={editor} isUploading={isUploadingImage} setIsUploading={setIsUploadingImage} />
+                    <div className="bg-[#10203a] p-4 text-white min-h-[300px] overflow-y-auto tiptap-container border-t-0 focus-within:ring-2 focus-within:ring-[#007bff] transition-all">
                         <EditorContent editor={editor} />
                     </div>
                 </div>

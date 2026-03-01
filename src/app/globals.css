@@ -4,6 +4,8 @@
 @theme {
   --font-serif: var(--font-playfair);
   --font-sans: var(--font-inter);
+  --font-source-serif: var(--font-source-serif);
+  --font-dm-sans: var(--font-dm-sans);
 
   --color-background: #040b16;
   --color-foreground: #ffffff;
