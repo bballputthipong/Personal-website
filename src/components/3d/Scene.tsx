@@ -10,35 +10,45 @@ export default function Scene() {
     return (
         <div className="absolute inset-0 -z-10 overflow-hidden bg-[#fafbfc]">
             {/* Subtle Aurora Blobs */}
-            <div className="absolute inset-0 filter blur-[100px] opacity-[0.4] pointer-events-none">
-                {/* Slow sweeping orb 1 */}
+            <div className="absolute inset-0 filter blur-[80px] opacity-[0.7] pointer-events-none">
+                {/* Slow sweeping orb 1 - Deep Blue */}
                 <div style={{
                     position: 'absolute',
                     width: '100vw', height: '100vw',
                     borderRadius: '50%',
-                    background: 'radial-gradient(circle, rgba(0,102,255,0.15) 0%, transparent 70%)',
+                    background: 'radial-gradient(circle, rgba(0,80,255,0.4) 0%, transparent 70%)',
                     top: '-40%', left: '-20%',
                     animation: 'auroraMove1 35s ease-in-out infinite alternate',
                 }} />
 
-                {/* Slow sweeping orb 2 */}
+                {/* Slow sweeping orb 2 - Indigo */}
                 <div style={{
                     position: 'absolute',
                     width: '90vw', height: '90vw',
                     borderRadius: '50%',
-                    background: 'radial-gradient(circle, rgba(30,64,175,0.1) 0%, transparent 70%)',
+                    background: 'radial-gradient(circle, rgba(30,64,175,0.3) 0%, transparent 70%)',
                     bottom: '-30%', right: '-15%',
                     animation: 'auroraMove2 40s ease-in-out infinite alternate-reverse',
                 }} />
 
-                {/* Accent orb 3 */}
+                {/* Accent orb 3 - Sky Blue */}
                 <div style={{
                     position: 'absolute',
                     width: '70vw', height: '70vw',
                     borderRadius: '50%',
-                    background: 'radial-gradient(circle, rgba(2,132,199,0.08) 0%, transparent 70%)',
+                    background: 'radial-gradient(circle, rgba(2,132,199,0.25) 0%, transparent 70%)',
                     top: '10%', right: '10%',
                     animation: 'auroraMove3 45s ease-in-out infinite alternate',
+                }} />
+
+                {/* Addition: Soft Purple/Violet for variety */}
+                <div style={{
+                    position: 'absolute',
+                    width: '60vw', height: '60vw',
+                    borderRadius: '50%',
+                    background: 'radial-gradient(circle, rgba(124,58,237,0.15) 0%, transparent 70%)',
+                    bottom: '10%', left: '10%',
+                    animation: 'auroraMove1 50s linear infinite alternate-reverse',
                 }} />
             </div>
 
