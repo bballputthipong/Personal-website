@@ -12,33 +12,38 @@ interface ArticleContentProps {
 // ── Auto-sizing iframe with styled wrapper ────────────────────────────────────
 function AutoIframe({ rawHtml, label }: { rawHtml: string; label: string }) {
     const id = useRef(`ai-${Math.random().toString(36).slice(2)}`)
-    const [height, setHeight] = useState(50) // Start small to trigger expansion
+    const [height, setHeight] = useState(200) // Start a bit bigger to be safe
 
     const srcDoc = (() => {
         const script = `<script>(function(){
   var tid=null;
   function send(){
-    var body = document.body, html = document.documentElement;
-    var h = Math.max(body.scrollHeight, body.offsetHeight, html.clientHeight, html.scrollHeight, html.offsetHeight);
-    // Extra check: get distance to last element bottom
-    var last = body.lastElementChild;
-    if(last) h = Math.max(h, last.getBoundingClientRect().bottom + 16);
+    var h = document.documentElement.scrollHeight || document.body.scrollHeight;
+    // Account for any fixed-positioned elements or padding
+    var last = document.body.lastElementChild;
+    if(last) {
+      var bottom = last.getBoundingClientRect().bottom + window.scrollY;
+      h = Math.max(h, Math.ceil(bottom) + 32);
+    }
     window.parent.postMessage({type:'iframe-resize',id:'${id.current}',height:h},'*');
   }
-  function debounced(){clearTimeout(tid);tid=setTimeout(send,100);}
+  function debounced(){clearTimeout(tid);tid=setTimeout(send,150);}
   window.addEventListener('load',send);
+  window.addEventListener('resize',debounced);
   document.addEventListener('DOMContentLoaded',send);
   if(typeof ResizeObserver!=='undefined'){
     new ResizeObserver(debounced).observe(document.body);
   }
-  // Multiple check-ins as Chart.js animations or font-load might shift things
-  [100,400,800,1500,3000].forEach(function(t){setTimeout(send,t);});
+  // Constant polling as backup for dynamic content like Chart.js
+  var interval = setInterval(send, 1000);
+  setTimeout(function(){ clearInterval(interval); }, 6000);
+  [100,500,1000,2500,5000].forEach(function(t){setTimeout(send,t);});
 }());<\/script>`
 
-        const viewportMeta = `<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5">`
+        const viewportMeta = `<meta name="viewport" content="width=device-width, initial-scale=1">`
         const overrideCss = `<style>
-          html, body { margin: 0 !important; padding: 0 !important; overflow: hidden !important; height: auto !important; }
-          .viz-wrap { box-sizing: border-box; width: 100% !important; max-width: 100vw !important; }
+          html, body { margin: 0 !important; padding: 0 !important; overflow: visible !important; height: auto !important; width: 100% !important; }
+          * { box-sizing: border-box; }
         </style>`
 
         const t = rawHtml.trim().toLowerCase()
@@ -54,6 +59,7 @@ function AutoIframe({ rawHtml, label }: { rawHtml: string; label: string }) {
     useEffect(() => {
         const handler = (e: MessageEvent) => {
             if (e.data?.type === 'iframe-resize' && e.data.id === id.current && e.data.height > 20) {
+                // Buffer to prevent scrollbars
                 setHeight(e.data.height)
             }
         }
@@ -66,8 +72,9 @@ function AutoIframe({ rawHtml, label }: { rawHtml: string; label: string }) {
             margin: '32px 0',
             background: '#fafbfd',
             width: '100%',
-            maxWidth: '100%',
-            overflow: 'hidden'
+            maxWidth: '100vw',
+            position: 'relative',
+            overflow: 'visible'
         }}>
             <iframe
                 key={id.current}
@@ -77,6 +84,7 @@ function AutoIframe({ rawHtml, label }: { rawHtml: string; label: string }) {
                     height: height,
                     border: 'none',
                     display: 'block',
+                    transition: 'height 0.2s ease',
                     overflow: 'hidden'
                 }}
                 title={label}
