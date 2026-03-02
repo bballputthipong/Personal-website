@@ -12,7 +12,7 @@ interface ArticleContentProps {
 // ── Auto-sizing iframe with styled wrapper ────────────────────────────────────
 function AutoIframe({ rawHtml, label }: { rawHtml: string; label: string }) {
     const id = useRef(`ai-${Math.random().toString(36).slice(2)}`)
-    const [height, setHeight] = useState(200)
+    const [height, setHeight] = useState(400)
 
     // Inject resize script — uses multiple fallback timers to catch Chart.js late renders
     const srcDoc = (() => {
@@ -31,13 +31,15 @@ function AutoIframe({ rawHtml, label }: { rawHtml: string; label: string }) {
   [200,500,1000,2000,3500].forEach(function(t){setTimeout(send,t);});
 }());<\/script>`
         const overrideCss = `<style>html{overflow:auto}body{margin:0!important;padding:0!important;}</style>`
+        const viewportMeta = `<meta name="viewport" content="width=device-width, initial-scale=1">`
         const t = rawHtml.trim().toLowerCase()
         if (t.startsWith('<!doctype') || t.startsWith('<html')) {
-            return rawHtml
-                .replace(/<head>/i, '<head>' + overrideCss)
-                .replace(/<\/body>/i, script + '</body>')
+            let out = rawHtml
+            if (!out.includes('viewport')) out = out.replace(/<head>/i, '<head>' + viewportMeta)
+            out = out.replace(/<head>/i, '<head>' + overrideCss)
+            return out.replace(/<\/body>/i, script + '</body>')
         }
-        return `<!DOCTYPE html><html><head><meta charset="UTF-8">${overrideCss}</head><body>${rawHtml}${script}</body></html>`
+        return `<!DOCTYPE html><html><head><meta charset="UTF-8">${viewportMeta}${overrideCss}</head><body>${rawHtml}${script}</body></html>`
     })()
 
     useEffect(() => {
@@ -57,6 +59,8 @@ function AutoIframe({ rawHtml, label }: { rawHtml: string; label: string }) {
                 srcDoc={srcDoc}
                 style={{ width: '100%', height, border: 'none', display: 'block', transition: 'height 0.3s ease' }}
                 title={label}
+                scrolling="no"
+                referrerPolicy="no-referrer"
             />
         </div>
     )
