@@ -8,74 +8,81 @@ export default function Scene() {
     if (!mounted) return null
 
     return (
-        <div className="absolute inset-0 -z-10 overflow-hidden bg-[#f5f6f8]">
-            {/* Slow-shifting radial gradient blobs */}
-            <div className="absolute inset-0" style={{
-                background: 'radial-gradient(ellipse 80% 60% at 20% 30%, rgba(0,80,143,0.07) 0%, transparent 70%), radial-gradient(ellipse 60% 50% at 80% 70%, rgba(5,28,44,0.05) 0%, transparent 65%), radial-gradient(ellipse 50% 40% at 50% 50%, rgba(30,64,175,0.04) 0%, transparent 60%)',
-            }} />
+        <div className="absolute inset-0 -z-10 overflow-hidden bg-[#f8fafc]">
+            {/* Main Background Glow */}
+            <div className="absolute inset-0 bg-[#f8fafc]" />
 
-            {/* Animated gradient orb 1 */}
-            <div style={{
-                position: 'absolute',
-                width: '600px', height: '600px',
-                borderRadius: '50%',
-                background: 'radial-gradient(circle, rgba(0,80,143,0.08) 0%, transparent 70%)',
-                top: '-10%', left: '-5%',
-                animation: 'floatA 18s ease-in-out infinite',
-            }} />
+            {/* Animated Fluid Orbs */}
+            <div className="absolute inset-0 filter blur-[80px] opacity-40">
+                {/* Moving Blob 1 */}
+                <div style={{
+                    position: 'absolute',
+                    width: '80vw', height: '80vw',
+                    borderRadius: '50%',
+                    background: 'radial-gradient(circle, rgba(0,123,255,0.15) 0%, transparent 70%)',
+                    top: '-20%', left: '-10%',
+                    animation: 'moveOrb1 25s ease-in-out infinite alternate',
+                }} />
 
-            {/* Animated gradient orb 2 */}
-            <div style={{
-                position: 'absolute',
-                width: '500px', height: '500px',
-                borderRadius: '50%',
-                background: 'radial-gradient(circle, rgba(30,64,175,0.07) 0%, transparent 70%)',
-                bottom: '5%', right: '-5%',
-                animation: 'floatB 22s ease-in-out infinite',
-            }} />
+                {/* Moving Blob 2 */}
+                <div style={{
+                    position: 'absolute',
+                    width: '70vw', height: '70vw',
+                    borderRadius: '50%',
+                    background: 'radial-gradient(circle, rgba(30,64,175,0.12) 0%, transparent 70%)',
+                    bottom: '-10%', right: '-10%',
+                    animation: 'moveOrb2 30s ease-in-out infinite alternate-reverse',
+                }} />
 
-            {/* Animated gradient orb 3 */}
-            <div style={{
-                position: 'absolute',
-                width: '400px', height: '400px',
-                borderRadius: '50%',
-                background: 'radial-gradient(circle, rgba(0,123,255,0.05) 0%, transparent 70%)',
-                top: '40%', left: '55%',
-                animation: 'floatC 26s ease-in-out infinite',
-            }} />
+                {/* Moving Blob 3 (Accent) */}
+                <div style={{
+                    position: 'absolute',
+                    width: '60vw', height: '60vw',
+                    borderRadius: '50%',
+                    background: 'radial-gradient(circle, rgba(2,132,199,0.1) 0%, transparent 70%)',
+                    top: '20%', right: '20%',
+                    animation: 'moveOrb3 35s ease-in-out infinite alternate',
+                }} />
+            </div>
 
-            {/* Subtle grid lines */}
+            {/* Subtle Interactive-like Grid */}
             <div style={{
                 position: 'absolute', inset: 0,
                 backgroundImage: `
-                  linear-gradient(rgba(5,28,44,0.035) 1px, transparent 1px),
-                  linear-gradient(90deg, rgba(5,28,44,0.035) 1px, transparent 1px)
+                  linear-gradient(rgba(15,23,42,0.03) 1px, transparent 1px),
+                  linear-gradient(90deg, rgba(15,23,42,0.03) 1px, transparent 1px)
                 `,
-                backgroundSize: '72px 72px',
-                maskImage: 'radial-gradient(ellipse 80% 80% at 50% 50%, black 30%, transparent 100%)',
-                WebkitMaskImage: 'radial-gradient(ellipse 80% 80% at 50% 50%, black 30%, transparent 100%)',
+                backgroundSize: '80px 80px',
+                maskImage: 'radial-gradient(circle at center, black 40%, transparent 90%)',
+                WebkitMaskImage: 'radial-gradient(circle at center, black 40%, transparent 90%)',
             }} />
 
-            {/* Bottom fade to white */}
+            {/* Grain Texture for that premium editorial feel */}
             <div style={{
-                position: 'absolute', bottom: 0, left: 0, right: 0, height: '35%',
-                background: 'linear-gradient(to bottom, transparent, #f5f6f8)',
+                position: 'absolute', inset: 0,
+                opacity: 0.2,
+                pointerEvents: 'none',
+                backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E")`,
             }} />
+
+            {/* Bottom Surface Blend */}
+            <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-white via-white/40 to-transparent" />
 
             <style>{`
-                @keyframes floatA {
-                    0%,100% { transform: translate(0,0) scale(1); }
-                    33%     { transform: translate(60px,-40px) scale(1.08); }
-                    66%     { transform: translate(-30px,50px) scale(0.95); }
+                @keyframes moveOrb1 {
+                    0%   { transform: translate(0, 0) scale(1); }
+                    50%  { transform: translate(10%, 15%) scale(1.1); }
+                    100% { transform: translate(-5%, 10%) scale(1); }
                 }
-                @keyframes floatB {
-                    0%,100% { transform: translate(0,0) scale(1); }
-                    40%     { transform: translate(-50px,30px) scale(1.1); }
-                    70%     { transform: translate(40px,-60px) scale(0.92); }
+                @keyframes moveOrb2 {
+                    0%   { transform: translate(0, 0) scale(1.1); }
+                    50%  { transform: translate(-15%, -10%) scale(1); }
+                    100% { transform: translate(5%, -15%) scale(1.05); }
                 }
-                @keyframes floatC {
-                    0%,100% { transform: translate(0,0) scale(1); }
-                    50%     { transform: translate(-70px,-40px) scale(1.12); }
+                @keyframes moveOrb3 {
+                    0%   { transform: translate(0, 0) scale(1); }
+                    50%  { transform: translate(-20%, 20%) scale(1.2); }
+                    100% { transform: translate(15%, -10%) scale(1); }
                 }
             `}</style>
         </div>
