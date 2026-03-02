@@ -10,6 +10,7 @@ interface Article {
     category: string
     executiveSummary: string
     publishedDate: string | Date
+    coverImageUrl?: string | null
 }
 
 export default function InsightsFilter({ articles }: { articles: Article[] }) {
@@ -31,9 +32,9 @@ export default function InsightsFilter({ articles }: { articles: Article[] }) {
                     <button
                         key={category}
                         onClick={() => setSelectedCategory(category)}
-                        className={`px-4 py-1.5 rounded-full text-xs font-sans font-semibold tracking-wider uppercase transition-colors border ${selectedCategory === category
-                            ? 'bg-[#E3120B] text-white border-[#E3120B]'
-                            : 'bg-transparent text-slate-600 border-slate-200 hover:border-[#E3120B] hover:text-[#E3120B]'
+                        className={`px-4 py-1.5 text-xs font-sans font-semibold tracking-wider uppercase transition-colors border ${selectedCategory === category
+                            ? 'bg-[#051c2c] text-white border-[#051c2c]'
+                            : 'bg-transparent text-slate-600 border-slate-200 hover:border-[#00508F] hover:text-[#00508F]'
                             }`}
                     >
                         {category}
@@ -41,28 +42,42 @@ export default function InsightsFilter({ articles }: { articles: Article[] }) {
                 ))}
             </div>
 
-            {/* Grid */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {/* Grid (Masonry Columns) */}
+            <div className="columns-1 md:columns-2 lg:columns-3 gap-8">
                 {filteredArticles.map((article) => (
-                    <Link href={`/insights/${article.id}`} key={article.id} className="block group">
-                        <article className="h-full flex flex-col bg-white p-6 rounded-lg border border-slate-200 hover:border-[#E3120B] transition-colors group-hover:-translate-y-1 duration-300">
-                            <div className="flex justify-between items-center mb-3">
-                                <span className="text-xs font-sans font-bold text-[#E3120B] uppercase tracking-wider">{article.category}</span>
-                                <span className="text-xs font-sans text-slate-500">{format(new Date(article.publishedDate), 'MMM d, yyyy')}</span>
-                            </div>
+                    <Link href={`/insights/${article.id}`} key={article.id} className="block group break-inside-avoid mb-8">
+                        <article className="flex flex-col bg-white border border-slate-300 hover:border-[#051c2c] transition-colors group-hover:-translate-y-1 duration-300">
 
-                            <h2 className="text-2xl font-serif font-bold text-[#111111] mb-3 group-hover:text-[#E3120B] transition-colors leading-[1.2]">
-                                {article.title}
-                            </h2>
+                            {/* Cover Image */}
+                            {article.coverImageUrl && (
+                                <div className="w-full aspect-[16/9] sm:aspect-[4/3] border-b border-slate-300 overflow-hidden">
+                                    <img
+                                        src={article.coverImageUrl}
+                                        alt={article.title}
+                                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                                    />
+                                </div>
+                            )}
 
-                            <p className="text-slate-600 font-sans text-base flex-grow line-clamp-3 mb-5 leading-relaxed">
-                                {article.executiveSummary}
-                            </p>
+                            <div className="p-6 flex flex-col">
+                                <div className="flex justify-between items-center mb-3">
+                                    <span className="text-xs font-sans font-bold text-[#00508F] uppercase tracking-wider">{article.category}</span>
+                                    <span className="text-xs font-sans text-slate-500">{format(new Date(article.publishedDate), 'MMM d, yyyy')}</span>
+                                </div>
 
-                            <div className="mt-auto pt-4 border-t border-slate-200">
-                                <span className="text-[#111111] font-sans text-xs font-semibold uppercase tracking-widest flex items-center gap-1 group-hover:text-[#E3120B] transition-colors">
-                                    Read Article &rarr;
-                                </span>
+                                <h2 className="text-2xl font-serif font-bold text-[#111111] mb-3 group-hover:text-[#00508F] transition-colors leading-[1.2]">
+                                    {article.title}
+                                </h2>
+
+                                <p className="text-slate-600 font-sans text-base mb-5 leading-relaxed">
+                                    {article.executiveSummary}
+                                </p>
+
+                                <div className="mt-auto pt-4 border-t border-slate-300">
+                                    <span className="text-[#111111] font-sans text-xs font-semibold uppercase tracking-widest flex items-center gap-1 group-hover:text-[#00508F] transition-colors">
+                                        Read Article &rarr;
+                                    </span>
+                                </div>
                             </div>
                         </article>
                     </Link>

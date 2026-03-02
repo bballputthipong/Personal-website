@@ -14,21 +14,21 @@ export default async function AdminLifePage() {
 
     return (
         <div>
-            <h1 className="text-3xl font-serif text-white mb-8">Manage Personal Life</h1>
+            <h1 className="text-3xl font-serif text-[#051c2c] mb-8">Manage Personal Life</h1>
 
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                <div className="lg:col-span-1 bg-[#0a1526] p-6 rounded-xl border border-[#1e293b]">
-                    <h2 className="text-xl font-bold text-white mb-6">New Entry</h2>
+                <div className="lg:col-span-1 bg-white p-6 border border-slate-200 shadow-sm">
+                    <h2 className="text-xl font-bold text-[#051c2c] mb-6">New Entry</h2>
                     <AdminLifeForm />
                 </div>
 
                 <div className="lg:col-span-2 space-y-4">
-                    <h2 className="text-xl font-bold text-white mb-6">Recent Logs</h2>
+                    <h2 className="text-xl font-bold text-[#051c2c] mb-6">Recent Logs</h2>
                     {entries.map((entry: any) => (
-                        <div key={entry.id} className="bg-[#0a1526] p-4 rounded-xl border border-[#1e293b] flex justify-between items-start group">
+                        <div key={entry.id} className="bg-white p-4 border border-slate-200 flex justify-between items-start group hover:border-[#051c2c] transition-colors shadow-sm hover:shadow-md">
                             <div>
-                                <span className="text-xs text-[#b026ff] font-bold uppercase tracking-wider">{entry.postType}</span>
-                                <h3 className="text-lg font-medium text-white line-clamp-1">{entry.title}</h3>
+                                <span className="text-xs text-[#00508F] font-bold uppercase tracking-wider">{entry.postType}</span>
+                                <h3 className="text-lg font-medium text-[#051c2c] line-clamp-1">{entry.title}</h3>
                                 <p className="text-sm text-slate-500 line-clamp-1">{entry.content}</p>
                             </div>
                             <form action={async () => {

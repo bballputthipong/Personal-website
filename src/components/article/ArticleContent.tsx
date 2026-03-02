@@ -1,0 +1,115 @@
+'use client'
+
+import parse, { HTMLReactParserOptions, Element } from 'html-react-parser'
+import ArticleChartBlock from './ArticleChartBlock'
+import { useState, useEffect, useRef } from 'react'
+
+interface ArticleContentProps {
+    html: string
+    className?: string
+}
+
+// ── Auto-sizing iframe with styled wrapper ────────────────────────────────────
+function AutoIframe({ rawHtml, label }: { rawHtml: string; label: string }) {
+    const id = useRef(`ai-${Math.random().toString(36).slice(2)}`)
+    const [height, setHeight] = useState(200)
+
+    // Inject resize script — uses multiple fallback timers to catch Chart.js late renders
+    const srcDoc = (() => {
+        const script = `<script>(function(){
+  var tid=null;
+  function send(){
+    var sh=Math.max(document.body.scrollHeight,document.documentElement.scrollHeight);
+    var last=document.body.lastElementChild;
+    var br=last?last.getBoundingClientRect().bottom:0;
+    var h=Math.max(sh,Math.ceil(br));
+    window.parent.postMessage({type:'iframe-resize',id:'${id.current}',height:h},'*');}
+  function debounced(){clearTimeout(tid);tid=setTimeout(send,50);}
+  window.addEventListener('load',send);
+  document.addEventListener('DOMContentLoaded',send);
+  if(typeof ResizeObserver!=='undefined')new ResizeObserver(debounced).observe(document.body);
+  [200,500,1000,2000,3500].forEach(function(t){setTimeout(send,t);});
+}());<\/script>`
+        const overrideCss = `<style>html{overflow:auto}body{margin:0!important;padding:0!important;}</style>`
+        const t = rawHtml.trim().toLowerCase()
+        if (t.startsWith('<!doctype') || t.startsWith('<html')) {
+            return rawHtml
+                .replace(/<head>/i, '<head>' + overrideCss)
+                .replace(/<\/body>/i, script + '</body>')
+        }
+        return `<!DOCTYPE html><html><head><meta charset="UTF-8">${overrideCss}</head><body>${rawHtml}${script}</body></html>`
+    })()
+
+    useEffect(() => {
+        const handler = (e: MessageEvent) => {
+            if (e.data?.type === 'iframe-resize' && e.data.id === id.current && e.data.height > 20) {
+                setHeight(e.data.height + 2)
+            }
+        }
+        window.addEventListener('message', handler)
+        return () => window.removeEventListener('message', handler)
+    }, [])
+
+    return (
+        <div style={{ margin: '20px 0', background: '#fafbfd' }}>
+            <iframe
+                key={id.current}
+                srcDoc={srcDoc}
+                style={{ width: '100%', height, border: 'none', display: 'block', transition: 'height 0.3s ease' }}
+                title={label}
+            />
+        </div>
+    )
+}
+
+// ── Main parser ───────────────────────────────────────────────────────────────
+export default function ArticleContent({ html, className }: ArticleContentProps) {
+    const options: HTMLReactParserOptions = {
+        replace(domNode) {
+            if (!(domNode instanceof Element) || domNode.name !== 'div') return
+
+            const type = domNode.attribs?.['data-type']
+
+            // Legacy recharts chart blocks
+            if (type === 'chart-block') {
+                try {
+                    const chartNumber = domNode.attribs['data-chart-number'] || '1'
+                    const headline = domNode.attribs['data-headline'] || ''
+                    const subHeadline = domNode.attribs['data-sub-headline'] || ''
+                    const chartType = (domNode.attribs['data-chart-type'] || 'line') as 'line' | 'bar' | 'area'
+                    const sourceText = domNode.attribs['data-source-text'] || ''
+                    const chartData = JSON.parse(decodeURIComponent(domNode.attribs['data-chart-data'] || '[]'))
+                    return (
+                        <ArticleChartBlock
+                            chartNumber={chartNumber}
+                            headline={headline}
+                            subHeadline={subHeadline}
+                            chartData={chartData}
+                            sourceText={sourceText}
+                            chartType={chartType}
+                        />
+                    )
+                } catch {
+                    return <div className="text-red-500 text-sm p-4 border border-red-200">[Chart render error]</div>
+                }
+            }
+
+            // HTML/CSS boxes — auto-sizing iframe with styled wrapper
+            if (type === 'html-box') {
+                try {
+                    const rawHtml = decodeURIComponent(domNode.attribs['data-html'] || '')
+                    const label = domNode.attribs['data-label'] || 'Visualization'
+                    return <AutoIframe rawHtml={rawHtml} label={label} />
+                } catch {
+                    return <div className="text-red-500 text-sm p-4 border border-red-200">[HTML block render error]</div>
+                }
+            }
+        }
+    }
+
+    return (
+        <div className={className}>
+            {parse(html || '', options)}
+        </div>
+    )
+}

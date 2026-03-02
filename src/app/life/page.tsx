@@ -1,5 +1,6 @@
 import { PrismaClient } from '@prisma/client'
 import { Book, Dumbbell, Mountain, Plane } from 'lucide-react'
+import Link from 'next/link'
 
 const prisma = new PrismaClient()
 
@@ -14,10 +15,10 @@ const iconMap: Record<string, any> = {
 }
 
 const colorMap: Record<string, string> = {
-    'Book': 'text-[#E3120B]',
-    'Run': 'text-[#E3120B]',
-    'Climb': 'text-[#E3120B]',
-    'Travel': 'text-[#E3120B]',
+    'Book': 'text-[#00508F]',
+    'Run': 'text-[#00508F]',
+    'Climb': 'text-[#00508F]',
+    'Travel': 'text-[#00508F]',
     'Default': 'text-slate-500'
 }
 
@@ -45,7 +46,7 @@ export default async function LifePage() {
                         const colorClass = colorMap[entry.postType] || colorMap['Default']
 
                         return (
-                            <div key={entry.id} className="flex flex-col bg-white border border-slate-200 rounded-xl overflow-hidden hover:border-[#E3120B] transition-transform duration-300 hover:-translate-y-1 group shadow-md hover:shadow-xl">
+                            <Link href={`/life/${entry.id}`} key={entry.id} className="flex flex-col bg-white border border-slate-200 overflow-hidden hover:border-[#051c2c] transition-colors group">
                                 {entry.imageUrl && (
                                     <div className="relative w-full aspect-video sm:aspect-square md:aspect-video lg:aspect-square overflow-hidden bg-slate-100">
                                         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -60,7 +61,7 @@ export default async function LifePage() {
 
                                 <div className="p-6 flex flex-col flex-grow">
                                     <div className="flex items-center gap-3 mb-4 border-b border-slate-200 pb-4">
-                                        <div className={`p-2 bg-slate-50 rounded-lg ${colorClass}`}>
+                                        <div className={`p-2 bg-slate-50 border border-slate-200 ${colorClass}`}>
                                             <Icon size={20} />
                                         </div>
                                         <span className={`text-[11px] font-bold uppercase tracking-widest ${colorClass}`}>
@@ -69,7 +70,7 @@ export default async function LifePage() {
                                         {entry.rating && (
                                             <div className="ml-auto flex gap-1">
                                                 {[...Array(5)].map((_, i) => (
-                                                    <span key={i} className={`text-sm ${i < entry.rating! ? 'text-[#E3120B]' : 'text-slate-300'}`}>
+                                                    <span key={i} className={`text-sm ${i < entry.rating! ? 'text-[#00508F]' : 'text-slate-300'}`}>
                                                         ★
                                                     </span>
                                                 ))}
@@ -77,12 +78,12 @@ export default async function LifePage() {
                                         )}
                                     </div>
 
-                                    <h3 className="text-xl font-serif font-bold text-[#111111] mb-3 group-hover:text-[#E3120B] transition-colors line-clamp-2">{entry.title}</h3>
+                                    <h3 className="text-xl font-serif font-bold text-[#111111] mb-3 group-hover:text-[#00508F] transition-colors line-clamp-2">{entry.title}</h3>
                                     <p className="text-slate-600 text-sm leading-relaxed flex-grow line-clamp-4">
                                         {entry.content}
                                     </p>
                                 </div>
-                            </div>
+                            </Link>
                         )
                     })}
                 </div>

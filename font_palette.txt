@@ -1,0 +1,25 @@
+Font & Colour Palette for Visual Templates (ChartBlockExtension)
+
+--- Fonts (Google Fonts) ---
+1. DM Mono (monospace) – used for eyebrow/labels, badges, stat‑card labels, delta text.
+   - Size examples: 10 px (badge), 11 px (eyebrow), 11 px (stat‑delta)
+2. Playfair Display (serif, high‑contrast) – used for titles and stat‑card values.
+   - Sizes: 26 px (main title), 22 px (sub‑title), 32 px (stat‑card value)
+3. Source Serif 4 (serif) – body copy, table cells, chart axis labels, captions.
+   - Sizes: 15 px – 18 px (body), 15 px (caption)
+
+--- Colour codes ---
+Primary text:      #0f172a  (almost‑black)
+Accent / link:     #1e40af  (deep blue) – eyebrow, left border, chart line colour
+Secondary / caption: #475569 (cool gray) – captions, neutral badge, stat‑card label
+Border / rule:     #e2e8f0 (light gray) – table borders, card borders, iframe wrapper
+Background (wrapper): #fafbfd (light blue‑tint) – visual block container
+Positive badge:    #166534 (text) / #dcfce7 (bg)
+Negative badge:    #991b1b (text) / #fee2e2 (bg)
+Neutral badge:     #475569 (text) / #f1f5f9 (bg)
+Stat‑card accent bar: #1e40af (left border)
+
+--- Usage notes ---
+- All templates inject the above fonts via a single @import in BASE_CSS.
+- Colours are referenced directly in the CSS strings inside each template.
+- To modify the palette, edit the BASE_CSS block at the top of src/components/admin/ChartBlockExtension.tsx.

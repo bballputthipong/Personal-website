@@ -21,45 +21,45 @@ export default function ContactPage() {
 
                 {/* Left Column: Info */}
                 <div>
-                    <h1 className="text-5xl font-serif font-bold text-white mb-6 leading-tight">
+                    <h1 className="text-5xl font-serif font-bold text-[#051c2c] mb-6 leading-tight">
                         Let's discuss your next strategic move.
                     </h1>
-                    <p className="text-xl text-slate-300 font-light mb-12">
+                    <p className="text-xl text-slate-600 font-light mb-12">
                         Whether you are looking for in-depth equity research, operational strategy consulting, or data-driven insights, I am available for select engagements.
                     </p>
 
                     <div className="space-y-8">
                         <div className="flex items-start gap-4">
-                            <div className="p-3 bg-[#0a1526] border border-[#1e293b] rounded-lg">
-                                <Mail className="text-[#007bff]" size={24} />
+                            <div className="p-3 bg-white border border-slate-200">
+                                <Mail className="text-[#00508F]" size={24} />
                             </div>
                             <div>
                                 <h4 className="text-sm font-semibold text-slate-500 uppercase tracking-widest mb-1">Email</h4>
-                                <a href="mailto:Putthipongsakun.work@gmail.com" className="text-lg font-medium text-white hover:text-[#007bff] transition-colors">
+                                <a href="mailto:Putthipongsakun.work@gmail.com" className="text-lg font-medium text-[#051c2c] hover:text-[#00508F] transition-colors">
                                     Putthipongsakun.work@gmail.com
                                 </a>
                             </div>
                         </div>
 
                         <div className="flex items-start gap-4">
-                            <div className="p-3 bg-[#0a1526] border border-[#1e293b] rounded-lg">
-                                <Linkedin className="text-[#b026ff]" size={24} />
+                            <div className="p-3 bg-white border border-slate-200">
+                                <Linkedin className="text-[#00508F]" size={24} />
                             </div>
                             <div>
                                 <h4 className="text-sm font-semibold text-slate-500 uppercase tracking-widest mb-1">Network</h4>
-                                <a href="https://www.linkedin.com/in/putthipong-sakunyangyuncheroen-4464b6223/" target="_blank" rel="noopener noreferrer" className="text-lg font-medium text-white hover:text-[#b026ff] transition-colors">
+                                <a href="https://www.linkedin.com/in/putthipong-sakunyangyuncheroen-4464b6223/" target="_blank" rel="noopener noreferrer" className="text-lg font-medium text-[#051c2c] hover:text-[#00508F] transition-colors">
                                     Connect on LinkedIn
                                 </a>
                             </div>
                         </div>
 
                         <div className="flex items-start gap-4">
-                            <div className="p-3 bg-[#0a1526] border border-[#1e293b] rounded-lg">
-                                <MapPin className="text-emerald-500" size={24} />
+                            <div className="p-3 bg-white border border-slate-200">
+                                <MapPin className="text-[#00508F]" size={24} />
                             </div>
                             <div>
                                 <h4 className="text-sm font-semibold text-slate-500 uppercase tracking-widest mb-1">Location</h4>
-                                <span className="text-lg font-medium text-white">
+                                <span className="text-lg font-medium text-[#051c2c]">
                                     Wattana, Bangkok, Thailand
                                 </span>
                             </div>
@@ -68,21 +68,21 @@ export default function ContactPage() {
                 </div>
 
                 {/* Right Column: Form */}
-                <div className="bg-[#0a1526] border border-[#1e293b] rounded-2xl p-8 shadow-2xl relative">
-                    <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-[#007bff]/20 to-transparent rounded-tr-2xl pointer-events-none" />
+                <div className="bg-white border border-slate-200 p-8 shadow-sm relative">
+                    <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-[#00508F]/10 to-transparent pointer-events-none" />
 
-                    <h3 className="text-2xl font-serif font-bold text-white mb-6">Send a Message</h3>
+                    <h3 className="text-2xl font-serif font-bold text-[#051c2c] mb-6">Send a Message</h3>
 
                     {/* Status Messages */}
                     {state?.success && (
-                        <div className="mb-6 p-4 bg-emerald-500/10 border border-emerald-500/20 rounded-xl flex items-start gap-3 text-emerald-500">
+                        <div className="mb-6 p-4 bg-emerald-50 border border-emerald-200 flex items-start gap-3 text-emerald-600">
                             <CheckCircle2 size={20} className="mt-0.5 flex-shrink-0" />
                             <p className="text-sm font-medium">{state.message}</p>
                         </div>
                     )}
 
                     {state?.error && (
-                        <div className="mb-6 p-4 bg-red-500/10 border border-red-500/20 rounded-xl flex items-start gap-3 text-red-500">
+                        <div className="mb-6 p-4 bg-red-50 border border-red-200 flex items-start gap-3 text-red-600">
                             <AlertCircle size={20} className="mt-0.5 flex-shrink-0" />
                             <p className="text-sm font-medium">{state.error}</p>
                         </div>
@@ -91,38 +91,38 @@ export default function ContactPage() {
                     <form ref={formRef} action={formAction} className="space-y-6">
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                             <div className="space-y-2">
-                                <label htmlFor="name" className="text-sm font-medium text-slate-300">Full Name</label>
+                                <label htmlFor="name" className="text-sm font-medium text-slate-600">Full Name</label>
                                 <input
                                     type="text"
                                     id="name"
                                     name="name"
                                     required
                                     disabled={isPending}
-                                    className="w-full bg-[#10203a] border border-[#1e293b] rounded-lg px-4 py-3 text-white focus:outline-none focus:border-[#007bff] transition-colors disabled:opacity-50"
+                                    className="w-full bg-white border border-slate-300 px-4 py-3 text-[#051c2c] focus:outline-none focus:border-[#051c2c] transition-colors disabled:opacity-50"
                                     placeholder="Jane Doe"
                                 />
                             </div>
                             <div className="space-y-2">
-                                <label htmlFor="email" className="text-sm font-medium text-slate-300">Email Address</label>
+                                <label htmlFor="email" className="text-sm font-medium text-slate-600">Email Address</label>
                                 <input
                                     type="email"
                                     id="email"
                                     name="email"
                                     required
                                     disabled={isPending}
-                                    className="w-full bg-[#10203a] border border-[#1e293b] rounded-lg px-4 py-3 text-white focus:outline-none focus:border-[#007bff] transition-colors disabled:opacity-50"
+                                    className="w-full bg-white border border-slate-300 px-4 py-3 text-[#051c2c] focus:outline-none focus:border-[#051c2c] transition-colors disabled:opacity-50"
                                     placeholder="your@email.com"
                                 />
                             </div>
                         </div>
 
                         <div className="space-y-2">
-                            <label htmlFor="subject" className="text-sm font-medium text-slate-300">Subject / Inquiry Type</label>
+                            <label htmlFor="subject" className="text-sm font-medium text-slate-600">Subject / Inquiry Type</label>
                             <select
                                 id="subject"
                                 name="subject"
                                 disabled={isPending}
-                                className="w-full bg-[#10203a] border border-[#1e293b] rounded-lg px-4 py-3 text-white focus:outline-none focus:border-[#007bff] transition-colors appearance-none disabled:opacity-50"
+                                className="w-full bg-white border border-slate-300 px-4 py-3 text-[#051c2c] focus:outline-none focus:border-[#051c2c] transition-colors appearance-none disabled:opacity-50"
                             >
                                 <option>Consulting Engagement</option>
                                 <option>Speaking Opportunity</option>
@@ -132,14 +132,14 @@ export default function ContactPage() {
                         </div>
 
                         <div className="space-y-2">
-                            <label htmlFor="message" className="text-sm font-medium text-slate-300">Message</label>
+                            <label htmlFor="message" className="text-sm font-medium text-slate-600">Message</label>
                             <textarea
                                 id="message"
                                 name="message"
                                 required
                                 rows={5}
                                 disabled={isPending}
-                                className="w-full bg-[#10203a] border border-[#1e293b] rounded-lg px-4 py-3 text-white focus:outline-none focus:border-[#007bff] transition-colors resize-none disabled:opacity-50"
+                                className="w-full bg-white border border-slate-300 px-4 py-3 text-[#051c2c] focus:outline-none focus:border-[#051c2c] transition-colors resize-none disabled:opacity-50"
                                 placeholder="How can I help you?"
                             />
                         </div>
@@ -147,7 +147,7 @@ export default function ContactPage() {
                         <button
                             type="submit"
                             disabled={isPending}
-                            className="w-full py-4 flex items-center justify-center gap-2 bg-gradient-to-r from-[#007bff] to-[#b026ff] hover:from-[#0056b3] hover:to-[#8a1ecc] text-white rounded-lg font-bold text-lg transition-all shadow-lg hover:shadow-xl hover:-translate-y-0.5 disabled:opacity-70 disabled:cursor-not-allowed disabled:hover:translate-y-0"
+                            className="w-full py-4 flex items-center justify-center gap-2 bg-[#051c2c] hover:bg-[#00508F] text-white font-bold text-lg transition-all shadow-md hover:shadow-lg hover:-translate-y-0.5 disabled:opacity-70 disabled:cursor-not-allowed disabled:hover:translate-y-0"
                         >
                             {isPending ? (
                                 <>

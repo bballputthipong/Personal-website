@@ -7,7 +7,7 @@ import * as THREE from 'three'
 export default function Particles() {
     const pointsRef = useRef<THREE.Points>(null)
 
-    const particleCount = 2000
+    const particleCount = 2500
     const positions = useMemo(() => {
         const pos = new Float32Array(particleCount * 3)
         for (let i = 0; i < particleCount; i++) {
@@ -37,8 +37,8 @@ export default function Particles() {
                 />
             </bufferGeometry>
             <pointsMaterial
-                size={0.05}
-                color="#007bff"
+                size={0.12}
+                color="#051c2c"
                 transparent
                 opacity={0.6}
                 sizeAttenuation

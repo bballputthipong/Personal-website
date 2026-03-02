@@ -22,29 +22,32 @@ export default async function Home() {
   })
 
   return (
-    <div className="relative min-h-screen">
-      <Suspense fallback={<div className="h-screen w-full bg-[#040b16]" />}>
+    <div className="relative min-h-screen bg-transparent">
+      <Suspense fallback={<div className="absolute inset-0 bg-slate-50" />}>
         <Scene />
       </Suspense>
 
       {/* Hero Section */}
       <section className="relative h-screen flex items-center justify-center -mt-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center z-10 w-full">
+        {/* Glow behind text to ensure readability over particles */}
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(255,255,255,0.9)_0%,rgba(255,255,255,0)_60%)] pointer-events-none" />
+
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center z-10 w-full relative">
           <h1
-            className="text-5xl md:text-7xl font-sans font-bold tracking-tight text-white mb-6"
+            className="text-5xl md:text-7xl font-sans font-bold tracking-tight text-[#0a1526] mb-6 drop-shadow-sm"
           >
-            Putthipong <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#007bff] to-[#b026ff]">S.</span>
+            Putthipong <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#007bff] to-[#0a1526]">S.</span>
           </h1>
           <p
-            className="mt-4 text-xl md:text-2xl text-slate-300 max-w-4xl mx-auto font-light leading-relaxed font-sans"
+            className="mt-4 text-xl md:text-2xl text-slate-700 max-w-4xl mx-auto font-medium leading-relaxed font-sans drop-shadow-sm"
           >
             An Economics student specializing in quantitative analysis and financial modeling, leveraging advanced data tools and consulting experience to turn complex economic insights into actionable business strategies.
           </p>
           <div className="mt-10 flex justify-center gap-4">
-            <Link href="/portfolio" className="px-8 py-3 bg-[#007bff] hover:bg-[#0056b3] text-white rounded-sm font-medium transition-colors border border-[#007bff]">
+            <Link href="/portfolio" className="px-8 py-3 bg-[#051c2c] hover:bg-[#00508F] text-white font-medium transition-colors border border-[#051c2c] hover:border-[#00508F]">
               View Projects & Research
             </Link>
-            <Link href="/contact" className="px-8 py-3 bg-transparent hover:bg-white/10 text-white rounded-sm font-medium transition-colors border border-slate-500 hover:border-white">
+            <Link href="/contact" className="px-8 py-3 bg-transparent hover:bg-slate-50 text-slate-700 font-medium transition-colors border border-slate-300 hover:border-[#051c2c] hover:text-[#051c2c]">
               Contact Me
             </Link>
           </div>
@@ -52,28 +55,28 @@ export default async function Home() {
       </section>
 
       {/* Highlights Section */}
-      <section className="bg-[#040b16] py-24 relative z-10">
+      <section className="bg-white py-24 relative z-10 border-t border-slate-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-16">
 
             {/* Featured Insights */}
             <div>
-              <div className="flex justify-between items-baseline mb-8 border-b border-[#1e293b] pb-4">
-                <h2 className="text-3xl font-sans font-bold text-white">Latest Articles</h2>
-                <Link href="/insights" className="text-[#007bff] hover:text-white flex items-center gap-2 text-sm transition-colors">
+              <div className="flex justify-between items-baseline mb-8 border-b border-slate-200 pb-4">
+                <h2 className="text-3xl font-sans font-bold text-[#051c2c]">Latest Articles</h2>
+                <Link href="/insights" className="text-[#00508F] hover:text-[#051c2c] flex items-center gap-2 text-sm transition-colors">
                   View All <ArrowRight size={16} />
                 </Link>
               </div>
               <div className="space-y-6">
                 {latestInsights.map((insight: any) => (
                   <Link href={`/insights/${insight.id}`} key={insight.id} className="block group">
-                    <article className="bg-[#0a1526] p-6 rounded-lg border border-[#1e293b] hover:border-[#007bff] transition-colors">
-                      <p className="text-[#b026ff] text-xs font-semibold tracking-wider uppercase mb-2">{insight.category}</p>
-                      <h3 className="text-xl font-bold text-white group-hover:text-[#007bff] transition-colors mb-3">
+                    <article className="bg-white p-6 border border-slate-300 hover:border-[#051c2c] transition-colors shadow-sm">
+                      <p className="text-[#00508F] text-xs font-semibold tracking-wider uppercase mb-2">{insight.category}</p>
+                      <h3 className="text-xl font-serif font-bold text-[#051c2c] group-hover:text-[#00508F] transition-colors mb-3">
                         {insight.title}
                       </h3>
-                      <p className="text-slate-400 text-sm line-clamp-2">
+                      <p className="text-slate-600 text-sm line-clamp-2">
                         {insight.executiveSummary}
                       </p>
                     </article>
@@ -84,21 +87,21 @@ export default async function Home() {
 
             {/* Featured Portfolio */}
             <div>
-              <div className="flex justify-between items-baseline mb-8 border-b border-[#1e293b] pb-4">
-                <h2 className="text-3xl font-sans font-bold text-white">Projects & Research</h2>
-                <Link href="/portfolio" className="text-[#007bff] hover:text-white flex items-center gap-2 text-sm transition-colors">
+              <div className="flex justify-between items-baseline mb-8 border-b border-slate-200 pb-4">
+                <h2 className="text-3xl font-sans font-bold text-[#051c2c]">Projects & Research</h2>
+                <Link href="/portfolio" className="text-[#00508F] hover:text-[#051c2c] flex items-center gap-2 text-sm transition-colors">
                   View All <ArrowRight size={16} />
                 </Link>
               </div>
               <div className="space-y-6">
                 {featuredProjects.map((project: any) => (
                   <Link href={`/portfolio`} key={project.id} className="block group">
-                    <article className="bg-[#0a1526] p-6 rounded-lg border border-[#1e293b] hover:border-[#007bff] transition-colors">
-                      <p className="text-[#007bff] text-xs font-semibold tracking-wider uppercase mb-2">{project.category}</p>
-                      <h3 className="text-xl font-bold text-white group-hover:text-[#007bff] transition-colors mb-3">
+                    <article className="bg-white p-6 border border-slate-300 hover:border-[#051c2c] transition-colors shadow-sm">
+                      <p className="text-slate-500 text-xs font-semibold tracking-wider uppercase mb-2">{project.category}</p>
+                      <h3 className="text-xl font-serif font-bold text-[#051c2c] group-hover:text-[#00508F] transition-colors mb-3">
                         {project.projectName}
                       </h3>
-                      <p className="text-slate-400 text-sm line-clamp-2">
+                      <p className="text-slate-600 text-sm line-clamp-2">
                         {project.problemStatement}
                       </p>
                     </article>

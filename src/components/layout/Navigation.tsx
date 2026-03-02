@@ -29,11 +29,9 @@ export default function Navigation() {
         return () => window.removeEventListener('scroll', handleScroll)
     }, [])
 
-    const isLightMode = false
-
     const getNavBackground = () => {
-        if (!scrolled) return 'bg-transparent'
-        return 'bg-[#040b16]/90 backdrop-blur-md border-b border-[#1e293b]'
+        // Always dark to match footer and ensure legibility
+        return 'bg-[#0a1526]/95 backdrop-blur-md border-b border-[#1e293b]'
     }
 
     const getTextColor = (isActive: boolean) => {
@@ -42,7 +40,7 @@ export default function Navigation() {
 
     const brandColor = 'text-[#007bff]'
     const logoTextColor = 'text-white'
-    const mobileIconColor = 'text-gray-300 hover:text-white'
+    const mobileIconColor = 'text-slate-400 hover:text-white'
 
     return (
         <nav className={`fixed w-full z-50 transition-all duration-300 ${getNavBackground()}`}>
@@ -69,7 +67,7 @@ export default function Navigation() {
                                     {isActive && (
                                         <motion.div
                                             layoutId="underline"
-                                            className={`absolute left-0 top-full block h-[2px] w-full ${isLightMode ? 'bg-[#E3120B]' : 'bg-[#007bff]'}`}
+                                            className={`absolute left-0 top-full block h-[2px] w-full bg-[#007bff]`}
                                         />
                                     )}
                                 </Link>
@@ -92,7 +90,7 @@ export default function Navigation() {
 
             {/* Mobile Menu */}
             {isOpen && (
-                <div className="md:hidden bg-[#040b16] border-b border-[#1e293b]">
+                <div className="md:hidden bg-[#0a1526] border-b border-[#1e293b] shadow-lg">
                     <div className="px-2 pt-2 pb-3 space-y-1 sm:px-3">
                         {navLinks.map((link) => {
                             const isActive = pathname === link.href || (link.href !== '/' && pathname.startsWith(link.href))
@@ -101,9 +99,9 @@ export default function Navigation() {
                                     key={link.name}
                                     href={link.href}
                                     onClick={() => setIsOpen(false)}
-                                    className={`block px-3 py-2 rounded-md text-base font-medium ${isActive
-                                        ? 'text-white bg-[#10203a]'
-                                        : 'text-gray-300 hover:text-white hover:bg-[#10203a]'
+                                    className={`block px-3 py-2 text-base font-medium ${isActive
+                                        ? 'text-white bg-[#1e293b]'
+                                        : 'text-slate-400 hover:text-white hover:bg-[#1e293b]'
                                         }`}
                                 >
                                     {link.name}
