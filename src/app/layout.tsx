@@ -25,7 +25,7 @@ const dmSans = DM_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "Professional Portfolio",
+  title: "Putthipong Sakunyangyuncharoen | Portfolio",
   description: "Strategy & Data Professional Portfolio",
 };
 

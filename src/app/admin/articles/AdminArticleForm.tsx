@@ -6,6 +6,7 @@ import { createArticle } from '@/app/actions/article'
 import { useEditor, EditorContent } from '@tiptap/react'
 import StarterKit from '@tiptap/starter-kit'
 import Image from '@tiptap/extension-image'
+import Placeholder from '@tiptap/extension-placeholder'
 
 const MenuBar = ({ editor, isUploading, setIsUploading }: { editor: any, isUploading: boolean, setIsUploading: (b: boolean) => void }) => {
     if (!editor) {
@@ -20,7 +21,8 @@ const MenuBar = ({ editor, isUploading, setIsUploading }: { editor: any, isUploa
             if (input.files?.length) {
                 const file = input.files[0]
                 const formData = new FormData()
-                formData.append('image', file)
+                formData.append('file', file)
+                formData.append('prefix', 'articles')
                 setIsUploading(true)
                 try {
                     const res = await fetch('/api/upload', {
@@ -109,11 +111,15 @@ export default function AdminArticleForm() {
         extensions: [
             StarterKit,
             Image,
+            Placeholder.configure({
+                placeholder: 'Start writing your article here...',
+            }),
         ],
-        content: '<p>Start writing your article here...</p>',
+        immediatelyRender: false,
+        content: '',
         editorProps: {
             attributes: {
-                class: 'prose prose-sm sm:prose-base lg:prose-lg xl:prose-2xl m-5 focus:outline-none min-h-[300px] text-white',
+                class: 'prose prose-sm sm:prose-base m-5 focus:outline-none min-h-[500px] text-white',
             },
         },
     })
@@ -153,11 +159,40 @@ export default function AdminArticleForm() {
             // Append the raw TipTap HTML content to the form payload
             formData.set('content', editor.getHTML())
 
+            // 1. Handle Cover Image Upload
+            const imageFile = formData.get('imageFile') as File | null
+            if (imageFile && imageFile.name && imageFile.size > 0) {
+                setStatus({ type: 'success', message: 'Uploading cover image...' })
+                const uploadData = new FormData()
+                uploadData.append('file', imageFile)
+                uploadData.append('prefix', 'articles')
+                const res = await fetch('/api/upload', { method: 'POST', body: uploadData })
+                const data = await res.json()
+                if (!res.ok) throw new Error(data.error || 'Cover image upload failed')
+                formData.set('coverImageUrl', data.url)
+            }
+            formData.delete('imageFile')
+
+            // 2. Handle PDF Upload
+            const pdfFile = formData.get('pdfFile') as File | null
+            if (pdfFile && pdfFile.name && pdfFile.size > 0) {
+                setStatus({ type: 'success', message: 'Uploading attached PDF...' })
+                const uploadData = new FormData()
+                uploadData.append('file', pdfFile)
+                uploadData.append('prefix', 'articles')
+                const res = await fetch('/api/upload', { method: 'POST', body: uploadData })
+                const data = await res.json()
+                if (!res.ok) throw new Error(data.error || 'PDF upload failed')
+                formData.set('pdfUrl', data.url)
+            }
+            formData.delete('pdfFile')
+
+            setStatus({ type: 'success', message: 'Publishing article...' })
             await createArticle(formData)
             setStatus({ type: 'success', message: 'Article published successfully!' })
             setTitle('')
             setCategory('')
-            editor.commands.setContent('<p>Start writing your article here...</p>')
+            editor.commands.setContent('')
         } catch (error: any) {
             setStatus({ type: 'error', message: error.message || 'Failed to publish article.' })
         } finally {
@@ -166,74 +201,141 @@ export default function AdminArticleForm() {
     }
 
     return (
-        <form action={handleSubmit} className="space-y-4 relative">
-            {status && (
-                <div className={`p-4 rounded-lg mb-4 text-sm font-medium ${status.type === 'success' ? 'bg-emerald-500/10 text-emerald-500 border border-emerald-500/20' : 'bg-red-500/10 text-red-500 border border-red-500/20'}`}>
-                    {status.message}
-                </div>
-            )}
-            <div>
-                <label className="block text-sm font-medium text-slate-300 mb-1">Title</label>
-                <input
-                    type="text"
-                    name="title"
-                    required
-                    value={title}
-                    onChange={(e) => setTitle(e.target.value)}
-                    className="w-full bg-[#10203a] border border-[#1e293b] rounded-lg px-3 py-2 text-white"
-                />
-            </div>
-            <div>
-                <label className="block text-sm font-medium text-slate-300 mb-1">Category</label>
-                <div className="flex gap-2">
+        <form action={handleSubmit} className="flex flex-col lg:flex-row gap-8 max-w-7xl mx-auto h-[calc(100vh-140px)]">
+
+            {/* Main Writing Canvas (Left) */}
+            <div className="flex-1 flex flex-col bg-[#040b16] rounded-xl border border-[#1e293b] shadow-2xl overflow-hidden relative">
+                {/* Minimalist Toolbar */}
+                <MenuBar editor={editor} isUploading={isUploadingImage} setIsUploading={setIsUploadingImage} />
+
+                <div className="flex-1 overflow-y-auto p-8 sm:p-12 pb-32 custom-scrollbar">
+                    {/* Title Input */}
                     <input
                         type="text"
-                        name="category"
+                        name="title"
                         required
-                        value={category}
-                        onChange={(e) => setCategory(e.target.value)}
-                        className="flex-1 bg-[#10203a] border border-[#1e293b] rounded-lg px-3 py-2 text-white"
+                        placeholder="Article Title..."
+                        value={title}
+                        onChange={(e) => setTitle(e.target.value)}
+                        className="w-full bg-transparent border-none text-2xl sm:text-3xl font-sans font-bold text-white placeholder-slate-700 focus:outline-none focus:ring-0 mb-6 px-0"
                     />
-                    <button
-                        type="button"
-                        onClick={suggestCategory}
-                        disabled={isGenerating || (!title && !editor?.getText())}
-                        className="px-4 py-2 bg-[#b026ff]/10 text-[#b026ff] hover:bg-[#b026ff]/20 border border-[#b026ff]/30 rounded-lg flex items-center justify-center transition-colors disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap"
-                    >
-                        {isGenerating ? 'Analyzing...' : (
-                            <>
-                                <Sparkles size={16} className="mr-2" />
-                                Suggest AI
-                            </>
-                        )}
-                    </button>
-                </div>
-            </div>
-            <div>
-                <label className="block text-sm font-medium text-slate-300 mb-1">Cover Image (Optional)</label>
-                <input type="file" name="imageFile" accept="image/*" className="w-full text-slate-300 text-sm file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-[#10203a] file:text-white hover:file:bg-[#1e293b]" />
-            </div>
-            <div>
-                <label className="block text-sm font-medium text-slate-300 mb-1">PDF Attachment (Optional)</label>
-                <input type="file" name="pdfFile" accept="application/pdf" className="w-full text-slate-300 text-sm file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-[#10203a] file:text-white hover:file:bg-[#1e293b]" />
-            </div>
-            <div>
-                <label className="block text-sm font-medium text-slate-300 mb-1">Executive Summary</label>
-                <textarea name="executiveSummary" required rows={3} className="w-full bg-[#10203a] border border-[#1e293b] rounded-lg px-3 py-2 text-white" />
-            </div>
-            <div>
-                <label className="block text-sm font-medium text-slate-300 mb-2">Content (Rich Text)</label>
-                <p className="text-xs text-slate-500 mb-2">You can type naturally, and use the toolbar below to bold, italicize, or upload images directly into your text. The formatting will be preserved on the public article page.</p>
-                <div className="bg-[#10203a] border border-[#1e293b] rounded-lg overflow-hidden flex flex-col">
-                    <MenuBar editor={editor} isUploading={isUploadingImage} setIsUploading={setIsUploadingImage} />
-                    <div className="bg-[#10203a] p-4 text-white min-h-[300px] overflow-y-auto tiptap-container border-t-0 focus-within:ring-2 focus-within:ring-[#007bff] transition-all">
-                        <EditorContent editor={editor} />
+
+                    {/* Distraction-Free TipTap Editor */}
+                    <div className="tiptap-container w-full max-w-none text-white focus-within:outline-none min-h-[600px] flex flex-col">
+                        <EditorContent editor={editor} className="flex-1" />
                     </div>
                 </div>
             </div>
-            <button type="submit" disabled={isPublishing} className="w-full bg-[#007bff] hover:bg-[#0056b3] disabled:opacity-50 disabled:cursor-not-allowed text-white py-2 rounded-lg font-medium transition-colors mt-8">
-                {isPublishing ? 'Publishing...' : 'Publish Article'}
-            </button>
+
+            {/* Sticky Metadata Sidebar (Right) */}
+            <div className="w-full lg:w-80 flex flex-col gap-6 overflow-y-auto p-1 custom-scrollbar">
+
+                {status && (
+                    <div className={`p-4 rounded-xl text-sm font-medium ${status.type === 'success' ? 'bg-emerald-500/10 text-emerald-500 border border-emerald-500/20' : 'bg-red-500/10 text-red-500 border border-red-500/20'}`}>
+                        {status.message}
+                    </div>
+                )}
+
+                <div className="bg-[#0a1526] p-6 rounded-xl border border-[#1e293b] space-y-5 shadow-lg">
+                    <h3 className="text-white font-semibold tracking-wide flex items-center gap-2 mb-2">
+                        <Sparkles size={16} className="text-[#b026ff]" /> Publication Settings
+                    </h3>
+
+                    <div>
+                        <label className="block text-xs font-medium text-slate-400 mb-1.5 uppercase tracking-wider">Category</label>
+                        <div className="flex flex-col gap-2">
+                            <input
+                                type="text"
+                                name="category"
+                                required
+                                value={category}
+                                onChange={(e) => setCategory(e.target.value)}
+                                className="w-full bg-[#10203a] border border-[#1e293b] rounded-lg px-3 py-2 text-white outline-none focus:border-[#007bff] transition-colors"
+                                placeholder="e.g. Macroeconomics"
+                            />
+                            <button
+                                type="button"
+                                onClick={suggestCategory}
+                                disabled={isGenerating || (!title && !editor?.getText())}
+                                className="w-full py-2 bg-[#b026ff]/10 text-[#b026ff] hover:bg-[#b026ff]/20 border border-[#b026ff]/30 rounded-lg text-sm font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                            >
+                                {isGenerating ? 'Analyzing...' : 'Auto-Suggest Category'}
+                            </button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label className="block text-xs font-medium text-slate-400 mb-1.5 uppercase tracking-wider">Executive Summary</label>
+                        <textarea
+                            name="executiveSummary"
+                            required
+                            rows={4}
+                            placeholder="A concise summary..."
+                            className="w-full bg-[#10203a] border border-[#1e293b] rounded-lg px-3 py-2 text-white outline-none focus:border-[#007bff] transition-colors resize-none"
+                        />
+                    </div>
+                </div>
+
+                <div className="bg-[#0a1526] p-6 rounded-xl border border-[#1e293b] space-y-5 shadow-lg">
+                    <h3 className="text-white font-semibold tracking-wide text-sm mb-2">Media Attachments</h3>
+
+                    <div>
+                        <label className="block text-xs font-medium text-slate-400 mb-1.5 uppercase tracking-wider">Cover Image</label>
+                        <input
+                            type="file"
+                            name="imageFile"
+                            accept="image/*"
+                            className="w-full text-slate-400 text-xs file:mr-3 file:py-1.5 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-[#1e293b] file:text-white hover:file:bg-[#334155] cursor-pointer"
+                        />
+                    </div>
+
+                    <div>
+                        <label className="block text-xs font-medium text-slate-400 mb-1.5 uppercase tracking-wider">PDF Original</label>
+                        <input
+                            type="file"
+                            name="pdfFile"
+                            accept="application/pdf"
+                            className="w-full text-slate-400 text-xs file:mr-3 file:py-1.5 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-[#1e293b] file:text-white hover:file:bg-[#334155] cursor-pointer"
+                        />
+                    </div>
+                </div>
+
+                <button
+                    type="submit"
+                    disabled={isPublishing}
+                    className="w-full bg-[#007bff] hover:bg-[#0056b3] disabled:opacity-50 disabled:cursor-not-allowed text-white py-4 rounded-xl font-bold tracking-wide transition-all shadow-lg shadow-[#007bff]/20 mt-auto"
+                >
+                    {isPublishing ? 'Publishing...' : 'Publish Article'}
+                </button>
+            </div>
+
+            <style jsx global>{`
+                .custom-scrollbar::-webkit-scrollbar {
+                    width: 6px;
+                }
+                .custom-scrollbar::-webkit-scrollbar-track {
+                    background: transparent;
+                }
+                .custom-scrollbar::-webkit-scrollbar-thumb {
+                    background-color: #1e293b;
+                    border-radius: 10px;
+                }
+                /* Tiptap removes the default outline, just ensuring it */
+                .ProseMirror:focus {
+                    outline: none;
+                }
+                .ProseMirror h1, .ProseMirror h2, .ProseMirror h3, .ProseMirror h4 {
+                    color: white !important;
+                }
+                /* Placeholder styling */
+                .tiptap p.is-editor-empty:first-child::before {
+                    color: #475569;
+                    content: attr(data-placeholder);
+                    float: left;
+                    height: 0;
+                    pointer-events: none;
+                }
+            `}</style>
         </form>
     )
 }

@@ -1,0 +1,75 @@
+Retrieving project…
+Deploying bballputthipongs-projects/portfolio
+Uploading [--------------------] (0.0B/4.5KB)
+Uploading [====================] (4.5KB/4.5KB)
+Inspect: https://vercel.com/bballputthipongs-projects/portfolio/DJhiZZQ52p2AtKW5d1qHJrkswNnE [2s]
+Production: https://portfolio-qx61gwjh4-bballputthipongs-projects.vercel.app [2s]
+https://portfolio-qx61gwjh4-bballputthipongs-projects.vercel.appBuilding...
+Building...
+Building: Running build in Washington, D.C., USA (East) – iad1
+Building: Build machine configuration: 2 cores, 8 GB
+Building: Retrieving list of deployment files...
+Building: Downloading 141 deployment files...
+Building: Restored build cache from previous deployment (3ar3U8RoHpmfjB4tCyJCWfaZ51X9)
+Building: Running "vercel build"
+Building: Vercel CLI 50.23.2
+Building: Installing dependencies...
+Building: > portfolio@0.1.0 postinstall
+Building: > prisma generate
+Building: Environment variables loaded from .env
+Building: Prisma schema loaded from prisma/schema.prisma
+Building: ✔ Generated Prisma Client (v5.22.0) to ./node_modules/@prisma/client in 155ms
+Building: Start by importing your Prisma Client (See: https://pris.ly/d/importing-client)
+Building: Tip: Want to turn off tips and other hints? https://pris.ly/tip-4-nohints
+Building: up to date in 2s
+Building: 270 packages are looking for funding
+Building: run `npm fund` for details
+Building: Detected Next.js version: 16.1.6
+Building: Running "npm run build"
+Building: > portfolio@0.1.0 build
+Building: > next build
+Building: ▲ Next.js 16.1.6 (Turbopack)
+Building: - Environments: .env
+Building: - Experiments (use with caution):
+Building: · proxyClientMaxBodySize: "100mb"
+Building: · serverActions
+Building: Creating an optimized production build ...
+Building: ✓ Compiled successfully in 17.0s
+Building: Running TypeScript ...
+Building: Collecting page data using 1 worker ...
+Building: Generating static pages using 1 worker (0/8) ...
+Building: Generating static pages using 1 worker (2/8)
+Building: Generating static pages using 1 worker (4/8)
+Building: Generating static pages using 1 worker (6/8)
+Building: ✓ Generating static pages using 1 worker (8/8) in 246.6ms
+Building: Finalizing page optimization ...
+Building: Route (app)
+Building: ┌ ƒ /
+Building: ├ ○ /_not-found
+Building: ├ ○ /about
+Building: ├ ƒ /admin
+Building: ├ ƒ /admin/articles
+Building: ├ ƒ /admin/life
+Building: ├ ○ /admin/login
+Building: ├ ƒ /admin/portfolio
+Building: ├ ƒ /api/blob
+Building: ├ ƒ /api/upload
+Building: ├ ○ /contact
+Building: ├ ƒ /insights
+Building: ├ ● /insights/[id]
+Building: ├ ƒ /life
+Building: └ ƒ /portfolio
+Building: ƒ Proxy (Middleware)
+Building: ○  (Static)   prerendered as static content
+Building: ●  (SSG)      prerendered as static HTML (uses generateStaticParams)
+Building: ƒ  (Dynamic)  server-rendered on demand
+Building: Traced Next.js server files in: 42.88ms
+Building: Created all serverless functions in: 379.65ms
+Building: Collected static files (public/, static/, .next/static): 14.244ms
+Building: Build Completed in /vercel/output [29s]
+Building: Deploying outputs...
+Building: Deployment completed
+Building: Creating build cache...
+[2K[1A[2K[GProduction: https://portfolio-qx61gwjh4-bballputthipongs-projects.vercel.app [50s]
+Completing...
+Aliased: https://portfolio-gamma-eight-i2z6md1rd3.vercel.app [50s]

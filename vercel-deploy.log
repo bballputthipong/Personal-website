@@ -1,0 +1,124 @@
+Retrieving project…
+Deploying bballputthipongs-projects/portfolio
+Uploading [--------------------] (0.0B/102.9MB)
+Uploading [=====---------------] (25.7MB/102.9MB)
+Uploading [==========----------] (51.4MB/102.9MB)
+Uploading [===============-----] (77.2MB/102.9MB)
+Uploading [====================] (102.9MB/102.9MB)
+Inspect: https://vercel.com/bballputthipongs-projects/portfolio/7WohrLmHtRJpNNQoZwF3tg5AJ3fJ [8s]
+Production: https://portfolio-gh6erf4t9-bballputthipongs-projects.vercel.app [8s]
+https://portfolio-gh6erf4t9-bballputthipongs-projects.vercel.appBuilding...
+Building...
+Building: Running build in Washington, D.C., USA (East) – iad1
+Building: Build machine configuration: 2 cores, 8 GB
+Building: Retrieving list of deployment files...
+Building: Previous build caches not available.
+Building: Downloading 129 deployment files...
+Building: Running "vercel build"
+Building: Vercel CLI 50.23.2
+Building: Installing dependencies...
+Building: added 629 packages in 21s
+Building: 270 packages are looking for funding
+Building: run `npm fund` for details
+Building: Detected Next.js version: 16.1.6
+Building: Running "npm run build"
+Building: > portfolio@0.1.0 build
+Building: > next build
+Building: Attention: Next.js now collects completely anonymous telemetry regarding usage.
+Building: This information is used to shape Next.js' roadmap and prioritize features.
+Building: You can learn more, including how to opt-out if you'd not like to participate in this anonymous program, by visiting the following URL:
+Building: https://nextjs.org/telemetry
+Building: ▲ Next.js 16.1.6 (Turbopack)
+Building: - Environments: .env
+Building: - Experiments (use with caution):
+Building: · proxyClientMaxBodySize: "100mb"
+Building: · serverActions
+Building: Creating an optimized production build ...
+Building: ✓ Compiled successfully in 16.4s
+Building: Running TypeScript ...
+Building: Collecting page data using 1 worker ...
+Building: Prisma has detected that this project was built on Vercel, which caches dependencies. This leads to an outdated Prisma Client because Prisma's auto-generation isn't triggered. To fix this, make sure to run the `prisma generate` command during the build process.
+Building: Learn how: https://pris.ly/d/vercel-build
+Building: Error: Failed to collect configuration for /
+Building: at ignore-listed frames {
+Building: [cause]: Error [PrismaClientInitializationError]: Prisma has detected that this project was built on Vercel, which caches dependencies. This leads to an outdated Prisma Client because Prisma's auto-generation isn't triggered. To fix this, make sure to run the `prisma generate` command during the build process.
+Building: Learn how: https://pris.ly/d/vercel-build
+Building: at module evaluation (.next/server/chunks/ssr/[root-of-the-server]__f6e9ff4f._.js:1:1604)
+Building: at instantiateModule (.next/server/chunks/ssr/[turbopack]_runtime.js:740:9)
+Building: at getOrInstantiateModuleFromParent (.next/server/chunks/ssr/[turbopack]_runtime.js:763:12)
+Building: at Context.esmImport [as i] (.next/server/chunks/ssr/[turbopack]_runtime.js:228:20)
+Building: at module evaluation (.next/server/chunks/ssr/_25e6aab8._.js:1:33)
+Building: at instantiateModule (.next/server/chunks/ssr/[turbopack]_runtime.js:740:9)
+Building: at getOrInstantiateModuleFromParent (.next/server/chunks/ssr/[turbopack]_runtime.js:763:12)
+Building: at Context.commonJsRequire [as r] (.next/server/chunks/ssr/[turbopack]_runtime.js:249:12) {
+Building: clientVersion: '5.22.0',
+Building: errorCode: undefined
+Building: }
+Building: }
+Building: > Build error occurred
+Building: Error: Failed to collect page data for /
+Building: at ignore-listed frames {
+Building: type: 'Error'
+Building: }
+Building: Error: Command "npm run build" exited with 1
+2026-03-01T14:57:14.792Z  Running build in Washington, D.C., USA (East) – iad1
+2026-03-01T14:57:14.793Z  Build machine configuration: 2 cores, 8 GB
+2026-03-01T14:57:14.973Z  Retrieving list of deployment files...
+2026-03-01T14:57:14.976Z  Previous build caches not available.
+2026-03-01T14:57:15.466Z  Downloading 129 deployment files...
+2026-03-01T14:57:18.425Z  Running "vercel build"
+2026-03-01T14:57:19.014Z  Vercel CLI 50.23.2
+2026-03-01T14:57:19.319Z  Installing dependencies...
+2026-03-01T14:57:40.964Z  
+2026-03-01T14:57:40.965Z  added 629 packages in 21s
+2026-03-01T14:57:40.966Z  
+2026-03-01T14:57:40.966Z  270 packages are looking for funding
+2026-03-01T14:57:40.966Z  run `npm fund` for details
+2026-03-01T14:57:41.039Z  Detected Next.js version: 16.1.6
+2026-03-01T14:57:41.047Z  Running "npm run build"
+2026-03-01T14:57:41.145Z  
+2026-03-01T14:57:41.145Z  > portfolio@0.1.0 build
+2026-03-01T14:57:41.146Z  > next build
+2026-03-01T14:57:41.146Z  
+2026-03-01T14:57:41.906Z  Attention: Next.js now collects completely anonymous telemetry regarding usage.
+2026-03-01T14:57:41.906Z  This information is used to shape Next.js' roadmap and prioritize features.
+2026-03-01T14:57:41.907Z  You can learn more, including how to opt-out if you'd not like to participate in this anonymous program, by visiting the following URL:
+2026-03-01T14:57:41.907Z  https://nextjs.org/telemetry
+2026-03-01T14:57:41.907Z  
+2026-03-01T14:57:41.927Z  ▲ Next.js 16.1.6 (Turbopack)
+2026-03-01T14:57:41.928Z  - Environments: .env
+2026-03-01T14:57:41.928Z  - Experiments (use with caution):
+2026-03-01T14:57:41.928Z  · proxyClientMaxBodySize: "100mb"
+2026-03-01T14:57:41.929Z  · serverActions
+2026-03-01T14:57:41.929Z  
+2026-03-01T14:57:41.956Z  Creating an optimized production build ...
+2026-03-01T14:57:58.829Z  ✓ Compiled successfully in 16.4s
+2026-03-01T14:57:58.832Z  Running TypeScript ...
+2026-03-01T14:58:04.378Z  Collecting page data using 1 worker ...
+2026-03-01T14:58:04.895Z  Prisma has detected that this project was built on Vercel, which caches dependencies. This leads to an outdated Prisma Client because Prisma's auto-generation isn't triggered. To fix this, make sure to run the `prisma generate` command during the build process.
+2026-03-01T14:58:04.895Z  
+2026-03-01T14:58:04.895Z  Learn how: https://pris.ly/d/vercel-build
+2026-03-01T14:58:04.902Z  Error: Failed to collect configuration for /
+2026-03-01T14:58:04.903Z  at ignore-listed frames {
+2026-03-01T14:58:04.903Z  [cause]: Error [PrismaClientInitializationError]: Prisma has detected that this project was built on Vercel, which caches dependencies. This leads to an outdated Prisma Client because Prisma's auto-generation isn't triggered. To fix this, make sure to run the `prisma generate` command during the build process.
+2026-03-01T14:58:04.904Z  
+2026-03-01T14:58:04.904Z  Learn how: https://pris.ly/d/vercel-build
+2026-03-01T14:58:04.904Z  at module evaluation (.next/server/chunks/ssr/[root-of-the-server]__f6e9ff4f._.js:1:1604)
+2026-03-01T14:58:04.905Z  at instantiateModule (.next/server/chunks/ssr/[turbopack]_runtime.js:740:9)
+2026-03-01T14:58:04.905Z  at getOrInstantiateModuleFromParent (.next/server/chunks/ssr/[turbopack]_runtime.js:763:12)
+2026-03-01T14:58:04.905Z  at Context.esmImport [as i] (.next/server/chunks/ssr/[turbopack]_runtime.js:228:20)
+2026-03-01T14:58:04.907Z  at module evaluation (.next/server/chunks/ssr/_25e6aab8._.js:1:33)
+2026-03-01T14:58:04.907Z  at instantiateModule (.next/server/chunks/ssr/[turbopack]_runtime.js:740:9)
+2026-03-01T14:58:04.908Z  at getOrInstantiateModuleFromParent (.next/server/chunks/ssr/[turbopack]_runtime.js:763:12)
+2026-03-01T14:58:04.908Z  at Context.commonJsRequire [as r] (.next/server/chunks/ssr/[turbopack]_runtime.js:249:12) {
+2026-03-01T14:58:04.908Z  clientVersion: '5.22.0',
+2026-03-01T14:58:04.908Z  errorCode: undefined
+2026-03-01T14:58:04.908Z  }
+2026-03-01T14:58:04.908Z  }
+2026-03-01T14:58:05.414Z  
+2026-03-01T14:58:05.415Z  > Build error occurred
+2026-03-01T14:58:05.417Z  Error: Failed to collect page data for /
+2026-03-01T14:58:05.418Z  at ignore-listed frames {
+2026-03-01T14:58:05.418Z  type: 'Error'
+2026-03-01T14:58:05.418Z  }
+2026-03-01T14:58:05.465Z  Error: Command "npm run build" exited with 1

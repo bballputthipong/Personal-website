@@ -18,14 +18,7 @@ export async function createPortfolio(formData: FormData) {
         throw new Error('Missing required fields')
     }
 
-    let pdfAttachmentUrl: string | null = null
-    const pdfFile = formData.get('pdfFile') as File | null
-
-    if (pdfFile && pdfFile.name && pdfFile.size > 0) {
-        const filename = `pdf_${Date.now()}_${pdfFile.name.replace(/[^a-zA-Z0-9.]/g, '_')}`
-        const blob = await put(`portfolio/${filename}`, pdfFile, { access: 'public', contentType: 'application/pdf' })
-        pdfAttachmentUrl = blob.url
-    }
+    const pdfAttachmentUrl = formData.get('pdfAttachmentUrl') as string | null
 
     await prisma.portfolio.create({
         data: {

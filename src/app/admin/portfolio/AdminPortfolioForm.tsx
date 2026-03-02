@@ -12,6 +12,22 @@ export default function AdminPortfolioForm() {
         setIsPublishing(true)
         setStatus(null)
         try {
+            const pdfFile = formData.get('pdfFile') as File | null
+            if (pdfFile && pdfFile.name && pdfFile.size > 0) {
+                setStatus({ type: 'success', message: 'Uploading attached PDF...' })
+                const uploadData = new FormData()
+                uploadData.append('file', pdfFile)
+                uploadData.append('prefix', 'portfolio')
+
+                const res = await fetch('/api/upload', { method: 'POST', body: uploadData })
+                const data = await res.json()
+                if (!res.ok) throw new Error(data.error || 'PDF upload failed')
+
+                formData.set('pdfAttachmentUrl', data.url)
+            }
+            formData.delete('pdfFile') // Prevent server limits
+
+            setStatus({ type: 'success', message: 'Publishing case study...' })
             await createPortfolio(formData)
             setStatus({ type: 'success', message: 'Portfolio project added successfully!' })
             formRef.current?.reset()

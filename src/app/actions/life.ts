@@ -17,14 +17,7 @@ export async function createLife(formData: FormData) {
         throw new Error('Missing required fields')
     }
 
-    let imageUrl: string | null = null
-    const imageFile = formData.get('imageFile') as File | null
-
-    if (imageFile && imageFile.name && imageFile.size > 0) {
-        const filename = `img_${Date.now()}_${imageFile.name.replace(/[^a-zA-Z0-9.]/g, '_')}`
-        const blob = await put(`life/${filename}`, imageFile, { access: 'public' })
-        imageUrl = blob.url
-    }
+    const imageUrl = formData.get('imageUrl') as string | null
 
     await prisma.life.create({
         data: {

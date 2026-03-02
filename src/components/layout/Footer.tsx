@@ -37,8 +37,8 @@ export default function Footer() {
                         <ul className="space-y-3 text-sm text-slate-400">
                             <li><Link href="/" className="hover:text-[#007bff] transition-colors">Home</Link></li>
                             <li><Link href="/about" className="hover:text-[#007bff] transition-colors">About</Link></li>
-                            <li><Link href="/portfolio" className="hover:text-[#007bff] transition-colors">Portfolio</Link></li>
-                            <li><Link href="/insights" className="hover:text-[#007bff] transition-colors">Insights</Link></li>
+                            <li><Link href="/portfolio" className="hover:text-[#007bff] transition-colors">Projects & Research</Link></li>
+                            <li><Link href="/insights" className="hover:text-[#007bff] transition-colors">Articles</Link></li>
                             <li><Link href="/life" className="hover:text-[#007bff] transition-colors">Personal Life</Link></li>
                             <li><Link href="/contact" className="hover:text-[#007bff] transition-colors">Contact</Link></li>
                         </ul>
@@ -66,7 +66,7 @@ export default function Footer() {
                 </div>
 
                 <div className="mt-16 border-t border-gray-800 pt-8 flex text-sm text-slate-500 font-sans">
-                    <p>&copy; 2026 Putthipong S. All rights reserved.</p>
+                    <p>&copy; 2026 Putthipong Sakunyangyuncharoen. All rights reserved.</p>
                 </div>
             </div>
         </footer>

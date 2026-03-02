@@ -1,6 +1,20 @@
-import { Mail, MapPin, Linkedin } from 'lucide-react'
+'use client'
+
+import { useActionState, useEffect, useRef } from 'react'
+import { Mail, MapPin, Linkedin, Loader2, CheckCircle2, AlertCircle, Send } from 'lucide-react'
+import { sendContactEmail } from '@/app/actions/contact'
 
 export default function ContactPage() {
+    const [state, formAction, isPending] = useActionState(sendContactEmail, null)
+    const formRef = useRef<HTMLFormElement>(null)
+
+    // Clear form on success
+    useEffect(() => {
+        if (state?.success) {
+            formRef.current?.reset()
+        }
+    }, [state])
+
     return (
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-24">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-start">
@@ -59,7 +73,22 @@ export default function ContactPage() {
 
                     <h3 className="text-2xl font-serif font-bold text-white mb-6">Send a Message</h3>
 
-                    <form action="mailto:Putthipongsakun.work@gmail.com" method="post" encType="text/plain" className="space-y-6">
+                    {/* Status Messages */}
+                    {state?.success && (
+                        <div className="mb-6 p-4 bg-emerald-500/10 border border-emerald-500/20 rounded-xl flex items-start gap-3 text-emerald-500">
+                            <CheckCircle2 size={20} className="mt-0.5 flex-shrink-0" />
+                            <p className="text-sm font-medium">{state.message}</p>
+                        </div>
+                    )}
+
+                    {state?.error && (
+                        <div className="mb-6 p-4 bg-red-500/10 border border-red-500/20 rounded-xl flex items-start gap-3 text-red-500">
+                            <AlertCircle size={20} className="mt-0.5 flex-shrink-0" />
+                            <p className="text-sm font-medium">{state.error}</p>
+                        </div>
+                    )}
+
+                    <form ref={formRef} action={formAction} className="space-y-6">
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                             <div className="space-y-2">
                                 <label htmlFor="name" className="text-sm font-medium text-slate-300">Full Name</label>
@@ -67,7 +96,9 @@ export default function ContactPage() {
                                     type="text"
                                     id="name"
                                     name="name"
-                                    className="w-full bg-[#10203a] border border-[#1e293b] rounded-lg px-4 py-3 text-white focus:outline-none focus:border-[#007bff] transition-colors"
+                                    required
+                                    disabled={isPending}
+                                    className="w-full bg-[#10203a] border border-[#1e293b] rounded-lg px-4 py-3 text-white focus:outline-none focus:border-[#007bff] transition-colors disabled:opacity-50"
                                     placeholder="Jane Doe"
                                 />
                             </div>
@@ -77,7 +108,9 @@ export default function ContactPage() {
                                     type="email"
                                     id="email"
                                     name="email"
-                                    className="w-full bg-[#10203a] border border-[#1e293b] rounded-lg px-4 py-3 text-white focus:outline-none focus:border-[#007bff] transition-colors"
+                                    required
+                                    disabled={isPending}
+                                    className="w-full bg-[#10203a] border border-[#1e293b] rounded-lg px-4 py-3 text-white focus:outline-none focus:border-[#007bff] transition-colors disabled:opacity-50"
                                     placeholder="your@email.com"
                                 />
                             </div>
@@ -88,7 +121,8 @@ export default function ContactPage() {
                             <select
                                 id="subject"
                                 name="subject"
-                                className="w-full bg-[#10203a] border border-[#1e293b] rounded-lg px-4 py-3 text-white focus:outline-none focus:border-[#007bff] transition-colors appearance-none"
+                                disabled={isPending}
+                                className="w-full bg-[#10203a] border border-[#1e293b] rounded-lg px-4 py-3 text-white focus:outline-none focus:border-[#007bff] transition-colors appearance-none disabled:opacity-50"
                             >
                                 <option>Consulting Engagement</option>
                                 <option>Speaking Opportunity</option>
@@ -102,17 +136,30 @@ export default function ContactPage() {
                             <textarea
                                 id="message"
                                 name="message"
+                                required
                                 rows={5}
-                                className="w-full bg-[#10203a] border border-[#1e293b] rounded-lg px-4 py-3 text-white focus:outline-none focus:border-[#007bff] transition-colors resize-none"
+                                disabled={isPending}
+                                className="w-full bg-[#10203a] border border-[#1e293b] rounded-lg px-4 py-3 text-white focus:outline-none focus:border-[#007bff] transition-colors resize-none disabled:opacity-50"
                                 placeholder="How can I help you?"
                             />
                         </div>
 
                         <button
                             type="submit"
-                            className="w-full py-4 bg-gradient-to-r from-[#007bff] to-[#b026ff] hover:from-[#0056b3] hover:to-[#8a1ecc] text-white rounded-lg font-bold text-lg transition-all shadow-lg hover:shadow-xl hover:-translate-y-0.5"
+                            disabled={isPending}
+                            className="w-full py-4 flex items-center justify-center gap-2 bg-gradient-to-r from-[#007bff] to-[#b026ff] hover:from-[#0056b3] hover:to-[#8a1ecc] text-white rounded-lg font-bold text-lg transition-all shadow-lg hover:shadow-xl hover:-translate-y-0.5 disabled:opacity-70 disabled:cursor-not-allowed disabled:hover:translate-y-0"
                         >
-                            Send Inquiry
+                            {isPending ? (
+                                <>
+                                    <Loader2 className="animate-spin" size={20} />
+                                    Sending...
+                                </>
+                            ) : (
+                                <>
+                                    <Send size={18} />
+                                    Send Inquiry via Secure Relay
+                                </>
+                            )}
                         </button>
                     </form>
                 </div>

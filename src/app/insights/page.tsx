@@ -19,13 +19,13 @@ export default async function InsightsPage() {
     const articles = await getArticles()
 
     return (
-        <div className="min-h-screen pb-20 pt-8" style={{ background: '#F8F4EC', color: '#1A1A1A' }}>
-            <div className="max-w-[1000px] mx-auto px-6">
-                <header className="mb-12 border-b-2 border-[#1A1A1A] pb-8 pt-4">
-                    <h1 className="mb-4 leading-[1.08] tracking-[-1px]" style={{ fontFamily: 'var(--font-playfair), serif', fontWeight: 900, fontSize: 'clamp(36px, 5vw, 56px)' }}>
-                        Insights & Strategy
+        <div className="min-h-screen pb-20 pt-8 bg-white text-black">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <header className="mb-12 border-b-2 border-slate-200 pb-8 pt-4">
+                    <h1 className="mb-4 text-4xl md:text-5xl font-serif font-bold text-[#111111] tracking-tight">
+                        Articles
                     </h1>
-                    <p style={{ fontFamily: 'var(--font-source-serif), serif', fontSize: '20px', fontWeight: 300, color: '#555', fontStyle: 'italic', maxWidth: '700px' }}>
+                    <p className="text-xl font-sans font-light text-slate-600 max-w-3xl">
                         Deep-dives into macroeconomic trends, financial markets, and data-driven corporate strategy.
                     </p>
                 </header>

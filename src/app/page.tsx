@@ -33,16 +33,16 @@ export default async function Home() {
           <h1
             className="text-5xl md:text-7xl font-sans font-bold tracking-tight text-white mb-6"
           >
-            Strategy & Data <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#007bff] to-[#b026ff]">Intelligence</span>
+            Putthipong <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#007bff] to-[#b026ff]">S.</span>
           </h1>
           <p
-            className="mt-4 text-xl md:text-2xl text-slate-300 max-w-3xl mx-auto font-light leading-relaxed font-sans"
+            className="mt-4 text-xl md:text-2xl text-slate-300 max-w-4xl mx-auto font-light leading-relaxed font-sans"
           >
-            Bridging the gap between empirical data analysis and high-level corporate strategy. Driving impact through rigorous modeling, macroeconomic research, and compelling storytelling.
+            An Economics student specializing in quantitative analysis and financial modeling, leveraging advanced data tools and consulting experience to turn complex economic insights into actionable business strategies.
           </p>
           <div className="mt-10 flex justify-center gap-4">
             <Link href="/portfolio" className="px-8 py-3 bg-[#007bff] hover:bg-[#0056b3] text-white rounded-sm font-medium transition-colors border border-[#007bff]">
-              View Case Studies
+              View Projects & Research
             </Link>
             <Link href="/contact" className="px-8 py-3 bg-transparent hover:bg-white/10 text-white rounded-sm font-medium transition-colors border border-slate-500 hover:border-white">
               Contact Me
@@ -60,7 +60,7 @@ export default async function Home() {
             {/* Featured Insights */}
             <div>
               <div className="flex justify-between items-baseline mb-8 border-b border-[#1e293b] pb-4">
-                <h2 className="text-3xl font-sans font-bold text-white">Latest Insights</h2>
+                <h2 className="text-3xl font-sans font-bold text-white">Latest Articles</h2>
                 <Link href="/insights" className="text-[#007bff] hover:text-white flex items-center gap-2 text-sm transition-colors">
                   View All <ArrowRight size={16} />
                 </Link>
@@ -85,7 +85,7 @@ export default async function Home() {
             {/* Featured Portfolio */}
             <div>
               <div className="flex justify-between items-baseline mb-8 border-b border-[#1e293b] pb-4">
-                <h2 className="text-3xl font-sans font-bold text-white">Case Studies</h2>
+                <h2 className="text-3xl font-sans font-bold text-white">Projects & Research</h2>
                 <Link href="/portfolio" className="text-[#007bff] hover:text-white flex items-center gap-2 text-sm transition-colors">
                   View All <ArrowRight size={16} />
                 </Link>

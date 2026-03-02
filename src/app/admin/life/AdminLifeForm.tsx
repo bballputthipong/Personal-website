@@ -12,6 +12,22 @@ export default function AdminLifeForm() {
         setIsPublishing(true)
         setStatus(null)
         try {
+            const imageFile = formData.get('imageFile') as File | null
+            if (imageFile && imageFile.name && imageFile.size > 0) {
+                setStatus({ type: 'success', message: 'Uploading image...' })
+                const uploadData = new FormData()
+                uploadData.append('file', imageFile)
+                uploadData.append('prefix', 'life')
+
+                const res = await fetch('/api/upload', { method: 'POST', body: uploadData })
+                const data = await res.json()
+                if (!res.ok) throw new Error(data.error || 'Image upload failed')
+
+                formData.set('imageUrl', data.url)
+            }
+            formData.delete('imageFile') // Do not send raw file to Edge function
+
+            setStatus({ type: 'success', message: 'Publishing entry...' })
             await createLife(formData)
             setStatus({ type: 'success', message: 'Log added successfully!' })
             formRef.current?.reset()

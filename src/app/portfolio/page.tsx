@@ -13,7 +13,7 @@ export default async function PortfolioPage() {
     return (
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
             <div className="mb-16">
-                <h1 className="text-4xl font-serif font-bold text-white mb-4">Case Studies & Projects</h1>
+                <h1 className="text-4xl font-serif font-bold text-white mb-4">Projects & Research</h1>
                 <p className="text-xl text-slate-300 font-light max-w-3xl">
                     A showcase of consulting engagements, financial models, and strategic implementations.
                 </p>
@@ -45,7 +45,7 @@ export default async function PortfolioPage() {
 
                                     {project.pdfAttachmentUrl && (
                                         <a
-                                            href={`/api/blob?url=${encodeURIComponent(project.pdfAttachmentUrl)}`}
+                                            href={project.pdfAttachmentUrl}
                                             target="_blank"
                                             rel="noopener noreferrer"
                                             className="inline-flex items-center justify-center px-4 py-2 bg-[#10203a] hover:bg-[#1a3359] text-[#007bff] border border-[#007bff]/30 rounded-lg text-sm font-medium transition-colors whitespace-nowrap"
