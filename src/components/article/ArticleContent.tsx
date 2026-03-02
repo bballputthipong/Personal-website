@@ -12,37 +12,45 @@ interface ArticleContentProps {
 // ── Auto-sizing iframe with styled wrapper ────────────────────────────────────
 function AutoIframe({ rawHtml, label }: { rawHtml: string; label: string }) {
     const id = useRef(`ai-${Math.random().toString(36).slice(2)}`)
-    const [height, setHeight] = useState(200) // Start a bit bigger to be safe
+    const [height, setHeight] = useState(600) // Much safer default height
+    const [isInitial, setIsInitial] = useState(true)
 
     const srcDoc = (() => {
         const script = `<script>(function(){
   var tid=null;
+  var count=0;
   function send(){
-    var h = document.documentElement.scrollHeight || document.body.scrollHeight;
-    // Account for any fixed-positioned elements or padding
-    var last = document.body.lastElementChild;
+    var body = document.body, html = document.documentElement;
+    var h = Math.max(
+      body.scrollHeight, body.offsetHeight, 
+      html.clientHeight, html.scrollHeight, html.offsetHeight
+    );
+    // Extra safety: check positions of all elements
+    var last = body.lastElementChild;
     if(last) {
-      var bottom = last.getBoundingClientRect().bottom + window.scrollY;
-      h = Math.max(h, Math.ceil(bottom) + 32);
+        var rect = last.getBoundingClientRect();
+        h = Math.max(h, Math.ceil(rect.bottom + window.scrollY + 40));
     }
     window.parent.postMessage({type:'iframe-resize',id:'${id.current}',height:h},'*');
   }
-  function debounced(){clearTimeout(tid);tid=setTimeout(send,150);}
+  function debounced(){clearTimeout(tid);tid=setTimeout(send,50);}
   window.addEventListener('load',send);
   window.addEventListener('resize',debounced);
   document.addEventListener('DOMContentLoaded',send);
   if(typeof ResizeObserver!=='undefined'){
     new ResizeObserver(debounced).observe(document.body);
   }
-  // Constant polling as backup for dynamic content like Chart.js
-  var interval = setInterval(send, 1000);
-  setTimeout(function(){ clearInterval(interval); }, 6000);
-  [100,500,1000,2500,5000].forEach(function(t){setTimeout(send,t);});
+  // Robust continuous checking for the first 15 seconds (catches slow fonts/charts)
+  var interval = setInterval(function(){
+      send();
+      if(++count > 15) clearInterval(interval);
+  }, 1000);
+  [100,300,600,1000,2500,5000].forEach(function(t){setTimeout(send,t);});
 }());<\/script>`
 
         const viewportMeta = `<meta name="viewport" content="width=device-width, initial-scale=1">`
         const overrideCss = `<style>
-          html, body { margin: 0 !important; padding: 0 !important; overflow: visible !important; height: auto !important; width: 100% !important; }
+          html, body { margin: 0 !important; padding: 0 !important; overflow: visible !important; height: auto !important; width: 100% !important; background: transparent !important; }
           * { box-sizing: border-box; }
         </style>`
 
@@ -59,8 +67,8 @@ function AutoIframe({ rawHtml, label }: { rawHtml: string; label: string }) {
     useEffect(() => {
         const handler = (e: MessageEvent) => {
             if (e.data?.type === 'iframe-resize' && e.data.id === id.current && e.data.height > 20) {
-                // Buffer to prevent scrollbars
                 setHeight(e.data.height)
+                setIsInitial(false)
             }
         }
         window.addEventListener('message', handler)
@@ -69,7 +77,7 @@ function AutoIframe({ rawHtml, label }: { rawHtml: string; label: string }) {
 
     return (
         <div style={{
-            margin: '32px 0',
+            margin: '40px 0',
             background: '#fafbfd',
             width: '100%',
             maxWidth: '100vw',
@@ -84,7 +92,7 @@ function AutoIframe({ rawHtml, label }: { rawHtml: string; label: string }) {
                     height: height,
                     border: 'none',
                     display: 'block',
-                    transition: 'height 0.2s ease',
+                    transition: isInitial ? 'none' : 'height 0.4s cubic-bezier(0.4, 0, 0.2, 1)',
                     overflow: 'hidden'
                 }}
                 title={label}
