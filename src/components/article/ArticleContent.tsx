@@ -12,26 +12,35 @@ interface ArticleContentProps {
 // ── Auto-sizing iframe with styled wrapper ────────────────────────────────────
 function AutoIframe({ rawHtml, label }: { rawHtml: string; label: string }) {
     const id = useRef(`ai-${Math.random().toString(36).slice(2)}`)
-    const [height, setHeight] = useState(400)
+    const [height, setHeight] = useState(50) // Start small to trigger expansion
 
-    // Inject resize script — uses multiple fallback timers to catch Chart.js late renders
     const srcDoc = (() => {
         const script = `<script>(function(){
   var tid=null;
   function send(){
-    var sh=Math.max(document.body.scrollHeight,document.documentElement.scrollHeight);
-    var last=document.body.lastElementChild;
-    var br=last?last.getBoundingClientRect().bottom:0;
-    var h=Math.max(sh,Math.ceil(br));
-    window.parent.postMessage({type:'iframe-resize',id:'${id.current}',height:h},'*');}
-  function debounced(){clearTimeout(tid);tid=setTimeout(send,50);}
+    var body = document.body, html = document.documentElement;
+    var h = Math.max(body.scrollHeight, body.offsetHeight, html.clientHeight, html.scrollHeight, html.offsetHeight);
+    // Extra check: get distance to last element bottom
+    var last = body.lastElementChild;
+    if(last) h = Math.max(h, last.getBoundingClientRect().bottom + 16);
+    window.parent.postMessage({type:'iframe-resize',id:'${id.current}',height:h},'*');
+  }
+  function debounced(){clearTimeout(tid);tid=setTimeout(send,100);}
   window.addEventListener('load',send);
   document.addEventListener('DOMContentLoaded',send);
-  if(typeof ResizeObserver!=='undefined')new ResizeObserver(debounced).observe(document.body);
-  [200,500,1000,2000,3500].forEach(function(t){setTimeout(send,t);});
+  if(typeof ResizeObserver!=='undefined'){
+    new ResizeObserver(debounced).observe(document.body);
+  }
+  // Multiple check-ins as Chart.js animations or font-load might shift things
+  [100,400,800,1500,3000].forEach(function(t){setTimeout(send,t);});
 }());<\/script>`
-        const overrideCss = `<style>html{overflow:auto}body{margin:0!important;padding:0!important;}</style>`
-        const viewportMeta = `<meta name="viewport" content="width=device-width, initial-scale=1">`
+
+        const viewportMeta = `<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5">`
+        const overrideCss = `<style>
+          html, body { margin: 0 !important; padding: 0 !important; overflow: hidden !important; height: auto !important; }
+          .viz-wrap { box-sizing: border-box; width: 100% !important; max-width: 100vw !important; }
+        </style>`
+
         const t = rawHtml.trim().toLowerCase()
         if (t.startsWith('<!doctype') || t.startsWith('<html')) {
             let out = rawHtml
@@ -45,7 +54,7 @@ function AutoIframe({ rawHtml, label }: { rawHtml: string; label: string }) {
     useEffect(() => {
         const handler = (e: MessageEvent) => {
             if (e.data?.type === 'iframe-resize' && e.data.id === id.current && e.data.height > 20) {
-                setHeight(e.data.height + 2)
+                setHeight(e.data.height)
             }
         }
         window.addEventListener('message', handler)
@@ -53,11 +62,23 @@ function AutoIframe({ rawHtml, label }: { rawHtml: string; label: string }) {
     }, [])
 
     return (
-        <div style={{ margin: '20px 0', background: '#fafbfd' }}>
+        <div style={{
+            margin: '32px 0',
+            background: '#fafbfd',
+            width: '100%',
+            maxWidth: '100%',
+            overflow: 'hidden'
+        }}>
             <iframe
                 key={id.current}
                 srcDoc={srcDoc}
-                style={{ width: '100%', height, border: 'none', display: 'block', transition: 'height 0.3s ease' }}
+                style={{
+                    width: '100%',
+                    height: height,
+                    border: 'none',
+                    display: 'block',
+                    overflow: 'hidden'
+                }}
                 title={label}
                 scrolling="no"
                 referrerPolicy="no-referrer"
