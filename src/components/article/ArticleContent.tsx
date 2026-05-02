@@ -2,7 +2,7 @@
 
 import parse, { HTMLReactParserOptions, Element } from 'html-react-parser'
 import ArticleChartBlock from './ArticleChartBlock'
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useRef, useId } from 'react'
 
 interface ArticleContentProps {
     html: string
@@ -11,26 +11,56 @@ interface ArticleContentProps {
 
 // ── Auto-sizing iframe with styled wrapper ────────────────────────────────────
 function AutoIframe({ rawHtml, label }: { rawHtml: string; label: string }) {
-    const id = useRef(`ai-${Math.random().toString(36).slice(2)}`)
-    const [height, setHeight] = useState(200)
+    const reactId = useId()
+    const safeId = reactId.replace(/:/g, '')
+    const [height, setHeight] = useState(1000) // Start tall to allow natural rendering
 
-    // Inject resize script — uses multiple fallback timers to catch Chart.js late renders
+    // Inject resize script
     const srcDoc = (() => {
         const script = `<script>(function(){
-  var tid=null;
+  var id = "${safeId}";
   function send(){
-    var sh=Math.max(document.body.scrollHeight,document.documentElement.scrollHeight);
-    var last=document.body.lastElementChild;
-    var br=last?last.getBoundingClientRect().bottom:0;
-    var h=Math.max(sh,Math.ceil(br));
-    window.parent.postMessage({type:'iframe-resize',id:'${id.current}',height:h},'*');}
-  function debounced(){clearTimeout(tid);tid=setTimeout(send,50);}
-  window.addEventListener('load',send);
-  document.addEventListener('DOMContentLoaded',send);
-  if(typeof ResizeObserver!=='undefined')new ResizeObserver(debounced).observe(document.body);
-  [200,500,1000,2000,3500].forEach(function(t){setTimeout(send,t);});
+    var body = document.body;
+    var html = document.documentElement;
+    var h = 0;
+    var children = body.children;
+    for (var i = 0; i < children.length; i++) {
+        var el = children[i];
+        if (el.tagName !== 'SCRIPT' && el.tagName !== 'STYLE') {
+            var r = el.getBoundingClientRect();
+            h = Math.max(h, Math.ceil(r.bottom + window.pageYOffset));
+        }
+    }
+    if (h < 50) h = Math.max(body.scrollHeight, html.scrollHeight);
+    if (h > 10) {
+        window.parent.postMessage({type:'iframe-resize', id:id, height:h}, '*');
+    }
+  }
+  window.addEventListener('message', function(e) {
+    if (e.data === 'ping-' + id) send();
+  });
+  window.addEventListener('load', send);
+  if(typeof ResizeObserver !== 'undefined'){
+    new ResizeObserver(send).observe(document.body);
+  }
+  var intervals = [50, 150, 300, 500, 800, 1200, 1800, 2500, 4000, 6000];
+  intervals.forEach(function(t){ setTimeout(send, t); });
 }());<\/script>`
-        const overrideCss = `<style>html{overflow:auto}body{margin:0!important;padding:0!important;}</style>`
+        const overrideCss = `<style>
+            * { box-sizing: border-box; }
+            html, body { 
+                margin: 0; padding: 0; overflow: hidden; 
+                height: auto !important; min-height: 10px;
+                width: 100% !important;
+            }
+            body { display: block; position: relative; }
+            /* Force all content inside to be responsive */
+            img, video, canvas, svg, div, table { 
+                max-width: 100% !important; 
+                height: auto !important; 
+                object-fit: contain;
+            }
+        </style>`
         const t = rawHtml.trim().toLowerCase()
         if (t.startsWith('<!doctype') || t.startsWith('<html')) {
             return rawHtml
@@ -42,21 +72,42 @@ function AutoIframe({ rawHtml, label }: { rawHtml: string; label: string }) {
 
     useEffect(() => {
         const handler = (e: MessageEvent) => {
-            if (e.data?.type === 'iframe-resize' && e.data.id === id.current && e.data.height > 20) {
-                setHeight(e.data.height + 2)
+            if (e.data?.type === 'iframe-resize' && e.data.id === safeId && e.data.height > 10) {
+                setHeight(e.data.height + 5);
             }
         }
         window.addEventListener('message', handler)
-        return () => window.removeEventListener('message', handler)
-    }, [])
+        
+        const pingInterval = setInterval(() => {
+            const iframe = document.getElementById(safeId) as HTMLIFrameElement;
+            if (iframe?.contentWindow) {
+                iframe.contentWindow.postMessage('ping-' + safeId, '*')
+            }
+        }, 300);
+
+        const timeout = setTimeout(() => clearInterval(pingInterval), 5000);
+
+        return () => {
+            window.removeEventListener('message', handler)
+            clearInterval(pingInterval)
+            clearTimeout(timeout)
+        }
+    }, [safeId])
 
     return (
-        <div style={{ margin: '20px 0', background: '#fafbfd' }}>
+        <div className="w-full my-8 overflow-hidden">
             <iframe
-                key={id.current}
+                id={safeId}
                 srcDoc={srcDoc}
-                style={{ width: '100%', height, border: 'none', display: 'block', transition: 'height 0.3s ease' }}
+                style={{ 
+                    width: '100%', 
+                    height, 
+                    border: 'none', 
+                    display: 'block',
+                    transition: 'height 0.2s ease' 
+                }}
                 title={label}
+                scrolling="no"
             />
         </div>
     )

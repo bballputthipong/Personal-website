@@ -1,11 +1,10 @@
-import { PrismaClient } from '@prisma/client'
+import prisma from '@/lib/prisma'
 import { deletePortfolio } from '@/app/actions/portfolio'
 import { Trash2 } from 'lucide-react'
 import AdminPortfolioForm from './AdminPortfolioForm'
 
 export const dynamic = 'force-dynamic';
 
-const prisma = new PrismaClient()
 
 export default async function AdminPortfolioPage() {
     const projects = await prisma.portfolio.findMany({

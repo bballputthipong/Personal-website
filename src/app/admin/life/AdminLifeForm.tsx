@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import {
     Sparkles, Bold, Italic, Strikethrough, Code, Heading1, Heading2, Heading3, Heading4,
-    List, ListOrdered, Quote, Minus, Undo2, Redo2, Image as ImageIcon, BarChart2
+    List, ListOrdered, Quote, Minus, Undo2, Redo2, Image as ImageIcon, BarChart2, Wand2, X
 } from 'lucide-react'
 import { createLife } from '@/app/actions/life'
 import { useEditor, EditorContent } from '@tiptap/react'
@@ -133,14 +133,32 @@ const MenuBar = ({ editor, isUploading, setIsUploading }: { editor: any, isUploa
 }
 
 // ─── Main Form ────────────────────────────────────────────────────────────────
-export default function AdminLifeForm() {
+export default function AdminLifeForm({ allCategories }: { allCategories: any[] }) {
     const [title, setTitle] = useState('')
-    const [postType, setPostType] = useState('Run')
+    const [executiveSummary, setExecutiveSummary] = useState('')
+    const [postType, setPostType] = useState('LIFE') // Legacy field fallback
     const [rating, setRating] = useState('')
-    const [isGenerating, setIsGenerating] = useState(false)
+    const [isAISuggesting, setIsAISuggesting] = useState(false)
     const [isUploadingImage, setIsUploadingImage] = useState(false)
     const [status, setStatus] = useState<{ type: 'success' | 'error', message: string } | null>(null)
     const [isPublishing, setIsPublishing] = useState(false)
+
+    // Taxonomy State
+    const [selectedCategoryIds, setSelectedCategoryIds] = useState<string[]>([])
+    const [tags, setTags] = useState<string[]>([])
+    const [newTag, setNewTag] = useState('')
+
+    const toggleCategory = (id: string) => {
+        setSelectedCategoryIds(prev => prev.includes(id) ? prev.filter(c => c !== id) : [...prev, id])
+    }
+
+    const addTag = () => {
+        if (newTag.trim() && !tags.includes(newTag.trim())) {
+            setTags(prev => [...prev, newTag.trim()])
+        }
+        setNewTag('')
+    }
+    const removeTag = (tagToRemove: string) => setTags(tags.filter(t => t !== tagToRemove))
 
     const editor = useEditor({
         extensions: [
@@ -162,17 +180,37 @@ export default function AdminLifeForm() {
         },
     })
 
-    const suggestCategory = () => {
-        setIsGenerating(true)
-        setTimeout(() => {
-            const combined = (editor?.getText() || '') + ' ' + title.toLowerCase()
-            let suggested = 'Travel'
-            if (combined.includes('run') || combined.includes('marathon') || combined.includes('pace')) suggested = 'Run'
-            else if (combined.includes('book') || combined.includes('read') || combined.includes('author')) suggested = 'Book'
-            else if (combined.includes('climb') || combined.includes('boulder') || combined.includes('route')) suggested = 'Climb'
-            setPostType(suggested)
-            setIsGenerating(false)
-        }, 800)
+    async function handleAISuggest() {
+        if (!title && !editor?.getText()) return
+        setIsAISuggesting(true)
+        setStatus({ type: 'success', message: 'AI is analyzing content...' })
+
+        try {
+            const res = await fetch('/api/ai/suggest-taxonomy', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ title, content: editor?.getText() || '' })
+            })
+
+            const data = await res.json()
+            if (!res.ok) throw new Error(data.error)
+
+            if (data.categories) {
+                const matchedCatIds = allCategories
+                    .filter(c => data.categories.includes(c.name))
+                    .map(c => c.id)
+                setSelectedCategoryIds(matchedCatIds)
+            }
+            if (data.tags) {
+                setTags(data.tags)
+            }
+            setStatus({ type: 'success', message: 'AI suggestions applied!' })
+        } catch (err: any) {
+            console.error('AI suggest failed', err)
+            setStatus({ type: 'error', message: `AI suggest failed: ${err.message || 'Network error'}` })
+        } finally {
+            setIsAISuggesting(false)
+        }
     }
 
     async function handleSubmit(formData: FormData) {
@@ -181,6 +219,20 @@ export default function AdminLifeForm() {
         try {
             if (!editor) throw new Error('Editor not initialized')
             formData.set('content', editor.getHTML())
+
+            // Generate fallback PostType
+            const selectedCategories = allCategories.filter(c => selectedCategoryIds.includes(c.id))
+            if (selectedCategories.length > 0) {
+                const cName = selectedCategories[0].name
+                if (cName === 'The Bookshelf') formData.set('postType', 'Book')
+                else if (cName === 'The Physical') formData.set('postType', 'Run')
+                else if (cName === 'The Culture') formData.set('postType', 'Travel')
+                else formData.set('postType', 'Default')
+            }
+
+            // Taxonomy JSON
+            formData.set('categoryIds', JSON.stringify(selectedCategoryIds))
+            formData.set('tagNames', JSON.stringify(tags))
 
             const imageFile = formData.get('imageFile') as File | null
             if (imageFile && imageFile.name && imageFile.size > 0) {
@@ -191,7 +243,7 @@ export default function AdminLifeForm() {
                 const res = await fetch('/api/upload', { method: 'POST', body: uploadData })
                 const data = await res.json()
                 if (!res.ok) throw new Error(data.error || 'Image upload failed')
-                formData.set('imageUrl', data.url)
+                formData.set('coverImageUrl', data.url)
             }
             formData.delete('imageFile')
 
@@ -212,8 +264,10 @@ export default function AdminLifeForm() {
             await createLife(formData)
             setStatus({ type: 'success', message: 'Entry published!' })
             setTitle('')
-            setPostType('Run')
+            setExecutiveSummary('')
             setRating('')
+            setSelectedCategoryIds([])
+            setTags([])
             editor.commands.setContent('')
         } catch (error: any) {
             setStatus({ type: 'error', message: error.message || 'Failed to publish.' })
@@ -239,6 +293,14 @@ export default function AdminLifeForm() {
                         onChange={(e) => setTitle(e.target.value)}
                         className="w-full bg-transparent border-none text-2xl sm:text-3xl font-sans font-bold text-[#051c2c] placeholder-slate-400 focus:outline-none focus:ring-0 mb-6 px-0"
                     />
+                    <textarea
+                        name="executiveSummary"
+                        placeholder="Subheadline (Lead-in / Summary)..."
+                        value={executiveSummary}
+                        onChange={(e) => setExecutiveSummary(e.target.value)}
+                        rows={2}
+                        className="w-full bg-transparent border-none text-lg font-serif italic text-slate-600 placeholder-slate-400 focus:outline-none focus:ring-0 mb-6 px-0 resize-none border-l-[3px] border-[#0a1526] pl-4"
+                    />
                     <div className="tiptap-container w-full max-w-none text-[#051c2c] focus-within:outline-none min-h-[600px] flex flex-col">
                         <EditorContent editor={editor} className="flex-1" />
                     </div>
@@ -246,7 +308,7 @@ export default function AdminLifeForm() {
             </div>
 
             {/* Sidebar */}
-            <div className="w-full lg:w-80 flex flex-col gap-6 overflow-y-auto p-1 custom-scrollbar">
+            <div className="w-full lg:w-96 flex flex-col gap-6 overflow-y-auto p-1 custom-scrollbar">
 
                 {status && (
                     <div className={`p-4 text-sm font-medium ${status.type === 'success' ? 'bg-emerald-50 text-emerald-600 border border-emerald-200' : 'bg-red-50 text-red-600 border border-red-200'}`}>
@@ -254,54 +316,52 @@ export default function AdminLifeForm() {
                     </div>
                 )}
 
-                <div className="bg-slate-50 p-6 border border-slate-200 rounded-lg space-y-5 shadow-sm">
-                    <h3 className="text-[#051c2c] font-bold tracking-wide flex items-center gap-2 mb-4 border-b border-slate-200 pb-3">
-                        <Sparkles size={18} className="text-[#00508F]" /> 1. Entry Details
-                    </h3>
+                {/* ✨ AI Auto-Suggest */}
+                <button type="button" onClick={handleAISuggest}
+                    disabled={isAISuggesting || (!title && !editor?.getText())}
+                    className="w-full py-3 bg-gradient-to-r from-[#007bff] to-[#0a4f87] hover:from-[#0a4f87] hover:to-[#051c2c] text-white font-bold tracking-wide transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 shadow-md hover:shadow-lg">
+                    <Wand2 size={18} />
+                    {isAISuggesting ? 'Analyzing with Gemini AI...' : '✨ Auto-Suggest Taxonomy'}
+                </button>
 
-                    <div>
-                        <label className="block text-xs font-medium text-slate-500 mb-1.5 uppercase tracking-wider">Type</label>
-                        <div className="flex flex-col gap-2">
-                            <select
-                                name="postType"
-                                required
-                                value={postType}
-                                onChange={(e) => setPostType(e.target.value)}
-                                className="w-full bg-white border border-slate-300 px-3 py-2 text-[#051c2c] outline-none focus:border-[#051c2c] transition-colors appearance-none"
-                            >
-                                <option value="Run">Run</option>
-                                <option value="Book">Book</option>
-                                <option value="Climb">Climb</option>
-                                <option value="Travel">Travel</option>
-                            </select>
-                            <button
-                                type="button"
-                                onClick={suggestCategory}
-                                disabled={isGenerating || (!title && !editor?.getText())}
-                                className="w-full py-2 bg-slate-50 text-[#00508F] hover:bg-slate-100 border border-slate-300 text-sm font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                            >
-                                {isGenerating ? 'Analyzing...' : 'Auto-Suggest Type'}
+                {/* 1. Categories */}
+                <div className="bg-slate-50 p-5 border border-slate-200 rounded-lg shadow-sm">
+                    <h3 className="text-[#051c2c] font-bold text-sm tracking-wide mb-3 border-b border-slate-200 pb-2">CATEGORIES</h3>
+                    <div className="flex flex-wrap gap-2">
+                        {allCategories?.map(cat => (
+                            <button key={cat.id} type="button" onClick={() => toggleCategory(cat.id)}
+                                className={`px-3 py-1.5 text-xs font-semibold tracking-wide uppercase border transition-all ${selectedCategoryIds.includes(cat.id)
+                                    ? 'bg-[#051c2c] text-white border-[#051c2c]'
+                                    : 'bg-white text-slate-600 border-slate-200 hover:border-[#00508F] hover:text-[#00508F]'}`}>
+                                {cat.name}
                             </button>
-                        </div>
+                        ))}
                     </div>
+                </div>
 
-                    <div>
-                        <label className="block text-xs font-medium text-slate-500 mb-1.5 uppercase tracking-wider">Rating (Optional)</label>
-                        <input
-                            type="number"
-                            name="rating"
-                            min="1" max="5"
-                            value={rating}
-                            onChange={(e) => setRating(e.target.value)}
-                            placeholder="1–5"
-                            className="w-full bg-white border border-slate-300 px-3 py-2 text-[#051c2c] outline-none focus:border-[#051c2c] transition-colors"
-                        />
+
+                {/* 3. Tags */}
+                <div className="bg-slate-50 p-5 border border-slate-200 rounded-lg shadow-sm">
+                    <h3 className="text-[#051c2c] font-bold text-sm tracking-wide mb-3 border-b border-slate-200 pb-2">TAGS</h3>
+                    <div className="flex flex-wrap gap-2 mb-3">
+                        {tags.map(tag => (
+                            <span key={tag} className="px-3 py-1 bg-[#f0f6ff] text-[#007bff] text-xs font-semibold border border-[#007bff]/20 flex items-center gap-1.5">
+                                #{tag}
+                                <button type="button" onClick={() => removeTag(tag)} className="hover:text-red-500 transition-colors"><X size={12} /></button>
+                            </span>
+                        ))}
+                    </div>
+                    <div className="flex gap-2">
+                        <input type="text" value={newTag} onChange={(e) => setNewTag(e.target.value)}
+                            onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addTag() } }}
+                            placeholder="Add tag..." className="flex-1 bg-white border border-slate-300 px-3 py-2 text-sm text-[#051c2c] outline-none focus:border-[#051c2c] transition-colors" />
+                        <button type="button" onClick={addTag} className="px-3 py-2 bg-[#051c2c] hover:bg-[#00508F] text-white text-sm font-bold transition-colors">Add</button>
                     </div>
                 </div>
 
                 <div className="bg-slate-50 p-6 border border-slate-200 rounded-lg space-y-5 shadow-sm">
                     <h3 className="text-[#051c2c] font-bold tracking-wide flex items-center gap-2 mb-4 border-b border-slate-200 pb-3">
-                        <ImageIcon size={18} className="text-[#00508F]" /> 2. Media
+                        <ImageIcon size={18} className="text-[#00508F]" /> Media & Details
                     </h3>
 
                     <div>
@@ -321,6 +381,19 @@ export default function AdminLifeForm() {
                             name="pdfFile"
                             accept="application/pdf"
                             className="w-full text-slate-600 text-xs file:mr-3 file:py-1.5 file:px-3 file:border-0 file:text-xs file:font-semibold file:bg-slate-100 file:text-[#051c2c] hover:file:bg-slate-200 cursor-pointer"
+                        />
+                    </div>
+
+                    <div>
+                        <label className="block text-xs font-medium text-slate-500 mb-1.5 uppercase tracking-wider">Rating (Optional)</label>
+                        <input
+                            type="number"
+                            name="rating"
+                            min="1" max="5"
+                            value={rating}
+                            onChange={(e) => setRating(e.target.value)}
+                            placeholder="1–5"
+                            className="w-full bg-white border border-slate-300 px-3 py-2 text-[#051c2c] outline-none focus:border-[#051c2c] transition-colors"
                         />
                     </div>
                 </div>

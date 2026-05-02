@@ -1,37 +1,50 @@
-import Link from 'next/link'
-import { format } from 'date-fns'
-import { ArrowRight, Calendar, Clock, BookOpen, Quote } from "lucide-react";
-import { PrismaClient } from '@prisma/client'
 import { Suspense } from "react";
 import InsightsFilter from "./InsightsFilter";
-
-const prisma = new PrismaClient()
+import { getCachedArticles, getCachedTaxonomy } from '@/lib/dataCache';
 
 export const dynamic = 'force-dynamic';
 
-const getArticles = async () => {
-    return await prisma.article.findMany({
-        orderBy: { createdAt: 'desc' }
-    })
-}
+export default async function InsightsPage({ searchParams }: { searchParams: Promise<{ category?: string, section?: string }> }) {
+    const resolvedParams = await searchParams
+    const initialCategory = resolvedParams.category || ''
+    const initialSection  = resolvedParams.section  || ''
 
-export default async function InsightsPage() {
-    const articles = await getArticles()
+    // Use cached queries — fast after first load
+    const [rawArticles, rawTaxonomy] = await Promise.all([
+        getCachedArticles(),
+        getCachedTaxonomy(),
+    ])
+
+    const lifeCategoryNames = ['The Bookshelf', 'The Physical', 'The Studio', 'The Culture', 'LIFE']
+    const articleTaxonomy = rawTaxonomy.filter((c: any) => !lifeCategoryNames.includes(c.name))
+
+    const taxonomy = articleTaxonomy.map((c: any) => ({
+        name: c.name,
+        sections: c.sections.map((s: any) => s.name),
+    }))
+
+    const serializedArticles = rawArticles.map((a: any) => ({
+        id: a.id,
+        title: a.title,
+        category: a.category,
+        executiveSummary: a.executiveSummary,
+        publishedDate: typeof a.publishedDate === 'string' ? a.publishedDate : (a.publishedDate?.toISOString() || null),
+        coverImageUrl: a.coverImageUrl,
+        categoryNames: a.categories?.map((ac: any) => ac.category?.name) || [],
+        sectionNames:  a.sections?.map((as: any)  => as.section?.name)  || [],
+        tagNames:      a.tags?.map((at: any)       => at.tag?.name)      || [],
+    }))
 
     return (
-        <div className="min-h-screen pb-20 pt-8 bg-white text-black">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <header className="mb-12 border-b-2 border-slate-200 pb-8 pt-4">
-                    <h1 className="mb-4 text-4xl md:text-5xl font-serif font-bold text-[#111111] tracking-tight">
-                        Articles
-                    </h1>
-                    <p className="text-xl font-sans font-light text-slate-600 max-w-3xl">
-                        Deep-dives into macroeconomic trends, financial markets, and data-driven corporate strategy.
-                    </p>
-                </header>
-
-                <InsightsFilter articles={articles} />
-            </div>
+        <div className="bg-white">
+            <Suspense fallback={<div className="min-h-screen bg-[#051c2c]" />}>
+                <InsightsFilter
+                    articles={serializedArticles}
+                    taxonomy={taxonomy}
+                    initialCategory={initialCategory}
+                    initialSection={initialSection}
+                />
+            </Suspense>
         </div>
     )
 }

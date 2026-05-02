@@ -1,14 +1,11 @@
-import { PrismaClient } from '@prisma/client'
 import { FileDown, ChevronRight } from 'lucide-react'
+import { getCachedPortfolioProjects } from '@/lib/dataCache'
 
-export const dynamic = 'force-dynamic';
-
-const prisma = new PrismaClient()
+export const revalidate = 60;
 
 export default async function PortfolioPage() {
-    const projects = await prisma.portfolio.findMany({
-        orderBy: { createdAt: 'desc' }
-    })
+    // Use cached query
+    const projects = await getCachedPortfolioProjects()
 
     return (
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">

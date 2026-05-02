@@ -3,6 +3,7 @@ import { Inter, Playfair_Display, DM_Sans, Kanit, IBM_Plex_Sans_Thai } from "nex
 import "./globals.css";
 import Navigation from "@/components/layout/Navigation";
 import Footer from "@/components/layout/Footer";
+import BootLoader from "@/components/layout/BootLoader";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -44,6 +45,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={`${inter.variable} ${playfair.variable} ${sourceSerif.variable} ${dmSans.variable} ${ibmPlexThai.variable} antialiased bg-slate-50 text-slate-900 min-h-screen flex flex-col`}>
+        <BootLoader />
         <Navigation />
         <main className="flex-grow pt-20">
           {children}

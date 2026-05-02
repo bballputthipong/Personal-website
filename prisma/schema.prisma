@@ -6,10 +6,12 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
   directUrl = env("DIRECT_URL")
 }
+
+// ─── Existing Models (updated) ────────────────────────────────────────────────
 
 model Article {
   id               String   @id @default(uuid())
@@ -22,6 +24,9 @@ model Article {
   publishedDate    DateTime @default(now())
   createdAt        DateTime @default(now())
   updatedAt        DateTime @updatedAt
+  categories       ArticleCategory[]
+  sections         ArticleSection[]
+  tags             ArticleTag[]
 }
 
 model Portfolio {
@@ -37,12 +42,128 @@ model Portfolio {
 }
 
 model Life {
-  id        String   @id @default(uuid())
-  postType  String   // e.g. "Book", "Run", "Climb", "Travel"
-  title     String
-  content   String
-  rating    Int?     // 1-5 for books etc.
-  imageUrl  String?
-  createdAt DateTime @default(now())
+  id               String   @id @default(uuid())
+  postType         String   // Legacy field, e.g. "Book", "Run", "Climb", "Travel"
+  title            String
+  executiveSummary String   @default("")
+  content          String
+  rating           Int?     // 1-5 for books etc.
+  imageUrl         String?  // Legacy field
+  coverImageUrl    String?
+  pdfUrl           String?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+  categories       LifeCategory[]
+  sections         LifeSection[]
+  tags             LifeTag[]
+}
+
+// ─── About Page Models ────────────────────────────────────────────────────────
+
+model CareerEntry {
+  id          String   @id @default(uuid())
+  type        String   // "work" or "education"
+  title       String
+  company     String
+  year        String
+  description String
+  content     String?  // Rich full-page content for "Explore More" detail page
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Achievement {
+  id          String   @id @default(uuid())
+  title       String
+  description String
+  content     String?  // Rich full-page content for "Explore More" detail page
+  icon        String?
+  year        String?
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+// ─── Taxonomy Models (Many-to-Many for Articles and Life) ────────────────────
+
+model Category {
+  id            String            @id @default(uuid())
+  name          String            @unique
+  articles      ArticleCategory[]
+  lifeEntries   LifeCategory[]
+  sections      Section[]
+}
+
+model Section {
+  id            String           @id @default(uuid())
+  name          String
+  categoryId    String
+  category      Category         @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  articles      ArticleSection[]
+  lifeEntries   LifeSection[]
+}
+
+model Tag {
+  id            String       @id @default(uuid())
+  name          String       @unique
+  articles      ArticleTag[]
+  lifeEntries   LifeTag[]
+}
+
+model ArticleCategory {
+  articleId  String
+  categoryId String
+  article    Article  @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  category   Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  @@id([articleId, categoryId])
+}
+
+model ArticleSection {
+  articleId String
+  sectionId String
+  article   Article @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  section   Section @relation(fields: [sectionId], references: [id], onDelete: Cascade)
+  @@id([articleId, sectionId])
+}
+
+model ArticleTag {
+  articleId String
+  tagId     String
+  article   Article @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  tag       Tag     @relation(fields: [tagId], references: [id], onDelete: Cascade)
+  @@id([articleId, tagId])
+}
+
+model LifeCategory {
+  lifeId     String
+  categoryId String
+  life       Life     @relation(fields: [lifeId], references: [id], onDelete: Cascade)
+  category   Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  @@id([lifeId, categoryId])
+}
+
+model LifeSection {
+  lifeId    String
+  sectionId String
+  life      Life    @relation(fields: [lifeId], references: [id], onDelete: Cascade)
+  section   Section @relation(fields: [sectionId], references: [id], onDelete: Cascade)
+  @@id([lifeId, sectionId])
+}
+
+model LifeTag {
+  lifeId String
+  tagId  String
+  life   Life @relation(fields: [lifeId], references: [id], onDelete: Cascade)
+  tag    Tag  @relation(fields: [tagId], references: [id], onDelete: Cascade)
+  @@id([lifeId, tagId])
+}
+
+// ─── Settings ─────────────────────────────────────────────────────────────────
+
+model GlobalSetting {
+  key       String   @id
+  value     String
   updatedAt DateTime @updatedAt
 }
+

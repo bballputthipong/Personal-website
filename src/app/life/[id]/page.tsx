@@ -1,10 +1,9 @@
-import { PrismaClient } from '@prisma/client'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import { format } from 'date-fns'
 import { ArrowLeft, Download } from 'lucide-react'
-
-const prisma = new PrismaClient()
+import ArticleContent from '@/components/article/ArticleContent'
+import { getCachedLifeById } from '@/lib/dataCache'
 
 export async function generateStaticParams() {
     return []
@@ -12,15 +11,16 @@ export async function generateStaticParams() {
 
 export default async function LifeEntryPage({ params }: { params: Promise<{ id: string }> }) {
     const resolvedParams = await params
-    const entry = await prisma.life.findUnique({
-        where: { id: resolvedParams.id }
-    })
+    const entry = await getCachedLifeById(resolvedParams.id)
 
     if (!entry) {
         notFound()
     }
 
     const readTime = Math.ceil((entry.content?.length || 1000) / 1000)
+
+    const primaryCategory = entry.categories?.[0]?.category?.name || entry.postType || 'LIFE'
+    const tags = entry.tags?.map(t => t.tag.name) || []
 
     return (
         <div className="economist-theme min-h-screen pb-20 pt-8" style={{ background: '#ffffff', color: '#111111' }}>
@@ -44,42 +44,52 @@ export default async function LifeEntryPage({ params }: { params: Promise<{ id: 
                     font-family: var(--font-playfair), var(--font-source-serif), Georgia, serif;
                     letter-spacing: -0.02em; color: #051c2c;
                 }
+                /* H sizes — all bigger than body (18px) for clear hierarchy */
                 .economist-theme-article .article-content h1 {
                     font-size: 30px; font-weight: 900;
-                    margin: 64px 0 8px;
-                    padding-bottom: 16px;
+                    margin: 36px 0 6px;
+                    padding-bottom: 12px;
                     border-bottom: 4px solid #051c2c;
                     font-style: normal;
                     font-family: var(--font-playfair), var(--font-source-serif), Georgia, serif;
                     letter-spacing: -0.02em; color: #051c2c;
                 }
-                .economist-theme-article h2 {
-                    font-size: 20px; font-weight: 700;
-                    font-style: italic;
-                    margin: 48px 0 16px;
+                .economist-theme-article .article-content h2 {
+                    font-size: 22px; font-weight: 700;
+                    font-style: normal;
+                    margin: 28px 0 10px;
                     padding: 10px 16px;
                     border-left: 4px solid #007bff;
                     background: #f0f6ff;
                     border-bottom: none;
                     border-top: none;
+                    font-family: var(--font-playfair), var(--font-source-serif), Georgia, serif;
+                    color: #051c2c;
                 }
-                .economist-theme-article h3 {
-                    font-size: 17px; font-weight: 700;
+                .economist-theme-article .article-content h3 {
+                    font-size: 20px; font-weight: 700;
                     font-style: italic;
                     color: #007bff;
-                    margin: 36px 0 12px;
+                    margin: 20px 0 8px;
                     padding: 0;
                     border: none;
+                    font-family: var(--font-playfair), var(--font-source-serif), Georgia, serif;
                 }
-                .economist-theme-article h4 {
-                    font-size: 15px; font-weight: 600;
-                    font-style: italic;
+                .economist-theme-article .article-content h4 {
+                    font-size: 16px; font-weight: 600;
+                    font-style: normal;
                     color: #475569;
-                    margin: 24px 0 8px;
+                    margin: 16px 0 6px;
                     padding: 0;
                     border: none;
                     text-transform: uppercase;
-                    letter-spacing: 0.05em;
+                    letter-spacing: 0.08em;
+                    font-family: var(--font-dm-sans), sans-serif;
+                }
+                /* Italic = elegant serif italic */
+                .economist-theme-article .article-content em {
+                    font-style: italic;
+                    font-family: var(--font-playfair), var(--font-source-serif), Georgia, serif;
                 }
                 .economist-theme-article .drop-cap > p:first-of-type::first-letter {
                     font-size: 80px; font-weight: 900; font-family: serif;
@@ -90,13 +100,14 @@ export default async function LifeEntryPage({ params }: { params: Promise<{ id: 
                 .economist-theme-article .article-content img {
                     max-width: 100%; height: auto; border: 1px solid var(--border-rule); margin: 32px 0; border-radius: 8px;
                 }
+                /* Blockquote: centered pull-quote style (Economist/FT style) */
                 .economist-theme-article .article-content blockquote {
                     border-top: 2px solid #051c2c;
                     border-bottom: 2px solid #051c2c;
                     border-left: none;
                     border-right: none;
-                    margin: 48px 0;
-                    padding: 40px 32px;
+                    margin: 28px 0;
+                    padding: 24px 28px;
                     background: transparent;
                     text-align: center;
                 }
@@ -112,6 +123,7 @@ export default async function LifeEntryPage({ params }: { params: Promise<{ id: 
                     color: #475569; margin-bottom: 0;
                     font-family: var(--font-dm-sans), var(--font-ibm-thai), sans-serif;
                 }
+                /* Bold stays dark navy; color swatches apply via inline span */
                 .economist-theme-article .article-content strong {
                     font-weight: 800; color: inherit;
                 }
@@ -130,26 +142,34 @@ export default async function LifeEntryPage({ params }: { params: Promise<{ id: 
                 .economist-theme-article .article-content li {
                     margin-bottom: 12px;
                 }
+                /* HTML Box iframes: wrapper div handles spacing, iframe itself needs no margin */
+                .economist-theme-article .article-content iframe {
+                    display: block !important;
+                    border: none !important;
+                }
             `}} />
 
             <div className="economist-theme-article min-h-screen pb-20 pt-8 bg-white text-[#111111]">
-                {/* The rest of the custom <style> rules would have been injected just above this block natively, no need to duplicate them here */}
-                {/* ... */}
-
                 <div className="max-w-4xl mx-auto px-4 sm:px-6 mt-16">
                     <Link href="/life" className="inline-flex items-center text-xs font-sans font-semibold tracking-widest text-slate-500 hover:text-[#00508F] transition-colors mb-12 uppercase">
                         <ArrowLeft size={14} className="mr-2" /> Back to Life
                     </Link>
 
                     <header className="mb-10">
-                        <div className="mb-4 font-sans text-[11px] font-semibold tracking-widest uppercase text-[#00508F]">
-                            {entry.postType}
-                            {entry.rating ? ` · Rating: ${entry.rating}/5` : ''}
+                        <div className="mb-4 font-sans text-[11px] font-semibold tracking-widest text-[#00508F] flex items-center gap-2 flex-wrap">
+                            <span className="uppercase">{primaryCategory}</span>
+                            {entry.rating ? <span className="text-slate-400">· Rating: {entry.rating}/5</span> : null}
                         </div>
 
-                        <h1 className="mb-8 font-serif font-black text-5xl sm:text-6xl leading-[1.1] tracking-tight text-[#0a1526] border-none">
+                        <h1 className="mb-4 font-serif font-black text-5xl sm:text-6xl leading-[1.1] tracking-tight text-[#0a1526] border-none">
                             {entry.title}
                         </h1>
+
+                        {entry.executiveSummary && (
+                            <p className="border-l-[4px] border-[#0a1526] pl-6 mb-7 text-slate-700 leading-relaxed text-xl font-medium italic font-serif">
+                                {entry.executiveSummary}
+                            </p>
+                        )}
 
                         <div className="flex items-center gap-4 py-2 border-y border-slate-200 mb-10 font-sans text-xs text-slate-500">
                             <span>{format(new Date(entry.createdAt), 'MMM do yyyy')}</span>
@@ -160,21 +180,53 @@ export default async function LifeEntryPage({ params }: { params: Promise<{ id: 
                         </div>
                     </header>
 
-                    {entry.imageUrl && (
-                        <div className="mb-10 overflow-hidden border border-slate-200">
+                    {(entry.coverImageUrl || entry.imageUrl) && (
+                        <div className="mb-10 rounded-xl overflow-hidden border border-slate-200">
                             {/* eslint-disable-next-line @next/next/no-img-element */}
                             <img
-                                src={entry.imageUrl}
+                                src={entry.coverImageUrl || entry.imageUrl || ''}
                                 alt={entry.title}
                                 className="w-full h-auto object-cover"
                             />
                         </div>
                     )}
 
-                    <div
+                    <ArticleContent
+                        html={entry.content || ''}
                         className="article-content drop-cap"
-                        dangerouslySetInnerHTML={{ __html: entry.content }}
                     />
+
+                    {tags.length > 0 && (
+                        <div className="mt-16 pt-8 border-t border-slate-200">
+                            <div className="font-sans text-[11px] font-bold text-slate-400 uppercase tracking-widest mb-4">
+                                Filed under
+                            </div>
+                            <div className="flex flex-wrap gap-2">
+                                {tags.map(tag => (
+                                    <span key={tag} className="px-3 py-1 bg-slate-50 text-slate-600 text-xs font-semibold border border-slate-200 uppercase tracking-wider">
+                                        {tag}
+                                    </span>
+                                ))}
+                            </div>
+                        </div>
+                    )}
+
+                    {entry.pdfUrl && (
+                        <div className="mt-8 pt-8 border-t border-slate-200">
+                            <div className="font-sans text-[11px] text-slate-500 italic mb-2">
+                                Attached Document
+                            </div>
+                            <a
+                                href={entry.pdfUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center font-semibold text-[#111111] hover:text-[#00508F] transition-colors font-sans text-sm"
+                            >
+                                <Download size={16} className="mr-2" />
+                                Download PDF
+                            </a>
+                        </div>
+                    )}
                 </div>
             </div>
         </div>

@@ -1,7 +1,6 @@
-import { PrismaClient } from '@prisma/client'
+import prisma from '@/lib/prisma'
 import { FileText, Briefcase, Heart, LayoutDashboard } from 'lucide-react'
 
-const prisma = new PrismaClient()
 
 export const dynamic = 'force-dynamic';
 

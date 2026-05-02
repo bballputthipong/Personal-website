@@ -1,11 +1,12 @@
 import Link from 'next/link'
-import { LayoutDashboard, FileText, Briefcase, Activity } from 'lucide-react'
+import { LayoutDashboard, FileText, Briefcase, Activity, User } from 'lucide-react'
 
 const adminLinks = [
     { name: 'Dashboard', href: '/admin', icon: LayoutDashboard },
     { name: 'Insights', href: '/admin/articles', icon: FileText },
     { name: 'Portfolio', href: '/admin/portfolio', icon: Briefcase },
     { name: 'Personal Life', href: '/admin/life', icon: Activity },
+    { name: 'About Page', href: '/admin/about', icon: User },
 ]
 
 export default function AdminLayout({

@@ -1,11 +1,10 @@
 'use server'
 
-import { PrismaClient } from '@prisma/client'
-import { revalidatePath } from 'next/cache'
+import prisma from '@/lib/prisma'
+import { revalidatePath, revalidateTag } from 'next/cache'
 
 import { put } from '@vercel/blob'
 
-const prisma = new PrismaClient()
 
 export async function createPortfolio(formData: FormData) {
     const projectName = formData.get('projectName') as string
@@ -34,6 +33,7 @@ export async function createPortfolio(formData: FormData) {
     revalidatePath('/admin/portfolio')
     revalidatePath('/portfolio')
     revalidatePath('/')
+    revalidateTag('portfolio')
 }
 
 export async function deletePortfolio(id: string) {
@@ -44,4 +44,5 @@ export async function deletePortfolio(id: string) {
     revalidatePath('/admin/portfolio')
     revalidatePath('/portfolio')
     revalidatePath('/')
+    revalidateTag('portfolio')
 }

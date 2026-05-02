@@ -1,11 +1,9 @@
-import { PrismaClient } from '@prisma/client'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import { format } from 'date-fns'
 import { ArrowLeft, Download } from 'lucide-react'
 import ArticleContent from '@/components/article/ArticleContent'
-
-const prisma = new PrismaClient()
+import { getCachedArticleById } from '@/lib/dataCache'
 
 export async function generateStaticParams() {
     return []
@@ -13,9 +11,7 @@ export async function generateStaticParams() {
 
 export default async function ArticlePage({ params }: { params: Promise<{ id: string }> }) {
     const resolvedParams = await params
-    const article = await prisma.article.findUnique({
-        where: { id: resolvedParams.id }
-    })
+    const article = await getCachedArticleById(resolvedParams.id)
 
     if (!article) {
         notFound()
@@ -34,11 +30,11 @@ export default async function ArticlePage({ params }: { params: Promise<{ id: st
                     --text-muted: #475569;
                     --border-rule: #e2e8f0;
                     font-weight: 300;
-                    line-height: 1.8;
+                    line-height: 1.6;
                     -webkit-font-smoothing: antialiased;
                 }
                 .economist-theme-article p {
-                    font-size: 18px; margin-bottom: 24px;
+                    font-size: 18px; margin-bottom: 20px;
                     color: #1e293b; font-weight: 400; font-family: var(--font-dm-sans), var(--font-ibm-thai), sans-serif;
                 }
                 .economist-theme-article h1, .economist-theme-article h2, .economist-theme-article h3, .economist-theme-article h4 {
@@ -151,9 +147,6 @@ export default async function ArticlePage({ params }: { params: Promise<{ id: st
             `}} />
 
             <div className="economist-theme-article min-h-screen pb-20 pt-8 bg-white text-[#111111]">
-                {/* The rest of the custom <style> rules would have been injected just above this block natively, no need to duplicate them here */}
-                {/* ... */}
-
                 <div className="max-w-4xl mx-auto px-4 sm:px-6 mt-16">
                     <Link href="/insights" className="inline-flex items-center text-xs font-sans font-semibold tracking-widest text-slate-500 hover:text-[#00508F] transition-colors mb-12 uppercase">
                         <ArrowLeft size={14} className="mr-2" /> Back to Articles

@@ -1,11 +1,10 @@
-import { PrismaClient } from '@prisma/client'
+import prisma from '@/lib/prisma'
 import { deleteArticle } from '@/app/actions/article'
 import { Trash2 } from 'lucide-react'
 import AdminArticleForm from './AdminArticleForm'
 
 export const dynamic = 'force-dynamic';
 
-const prisma = new PrismaClient()
 
 export default async function AdminArticlesPage() {
     const articles = await prisma.article.findMany({
