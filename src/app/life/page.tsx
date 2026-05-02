@@ -8,14 +8,14 @@ export default async function LifePage({ searchParams }: { searchParams: Promise
     const resolvedParams = await searchParams
     const initialCategory = resolvedParams.category || ''
 
-    // Use cached queries — fast after first load
+    // Use cached queries for max speed
     const [entries, categories] = await Promise.all([
-        getCachedLifeEntries(),
-        getCachedLifeCategories(),
+        getCachedLifeEntries().catch(() => []),
+        getCachedLifeCategories().catch(() => []),
     ])
 
     // Serialize for client — pass full taxonomy
-    const serializedEntries = entries.map((a: any) => ({
+    const serializedEntries = (entries || []).map((a: any) => ({
         id: a.id,
         title: a.title,
         category: a.categories?.[0]?.category?.name || a.postType || 'Uncategorized',
@@ -26,7 +26,7 @@ export default async function LifePage({ searchParams }: { searchParams: Promise
         tagNames: a.tags?.map((at: any) => at.tag?.name) || [],
     }))
 
-    const taxonomy = categories.map((c: any) => ({
+    const taxonomy = (categories || []).map((c: any) => ({
         name: c.name,
     }))
 

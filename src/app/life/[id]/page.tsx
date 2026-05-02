@@ -192,7 +192,7 @@ export default async function LifeEntryPage({ params }: { params: Promise<{ id: 
                     )}
 
                     <ArticleContent
-                        html={entry.content || ''}
+                        rawHtml={entry.content || ''}
                         className="article-content drop-cap"
                     />
 

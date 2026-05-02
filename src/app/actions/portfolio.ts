@@ -1,7 +1,7 @@
 'use server'
 
 import prisma from '@/lib/prisma'
-import { revalidatePath, revalidateTag } from 'next/cache'
+import { revalidatePath } from 'next/cache'
 
 import { put } from '@vercel/blob'
 
@@ -33,7 +33,6 @@ export async function createPortfolio(formData: FormData) {
     revalidatePath('/admin/portfolio')
     revalidatePath('/portfolio')
     revalidatePath('/')
-    revalidateTag('portfolio')
 }
 
 export async function deletePortfolio(id: string) {
@@ -44,5 +43,4 @@ export async function deletePortfolio(id: string) {
     revalidatePath('/admin/portfolio')
     revalidatePath('/portfolio')
     revalidatePath('/')
-    revalidateTag('portfolio')
 }

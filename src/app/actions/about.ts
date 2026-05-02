@@ -1,7 +1,7 @@
 'use server'
 
 import prisma from '@/lib/prisma'
-import { revalidatePath, revalidateTag } from 'next/cache'
+import { revalidatePath } from 'next/cache'
 
 
 // ─── Career Entries ───────────────────────────────────────────────────────────
@@ -26,7 +26,6 @@ export async function createCareerEntry(formData: FormData) {
     revalidatePath('/admin/about')
     revalidatePath('/about')
     revalidatePath('/')
-    revalidateTag('about')
 }
 
 export async function updateCareerEntry(id: string, data: { type?: string; title?: string; company?: string; year?: string; description?: string; content?: string | null; sortOrder?: number }) {
@@ -34,7 +33,6 @@ export async function updateCareerEntry(id: string, data: { type?: string; title
     revalidatePath('/admin/about')
     revalidatePath('/about')
     revalidatePath('/')
-    revalidateTag('about')
 }
 
 export async function deleteCareerEntry(id: string) {
@@ -42,7 +40,6 @@ export async function deleteCareerEntry(id: string) {
     revalidatePath('/admin/about')
     revalidatePath('/about')
     revalidatePath('/')
-    revalidateTag('about')
 }
 
 export async function updateCareerEntriesOrder(ids: string[]) {
@@ -58,7 +55,6 @@ export async function updateCareerEntriesOrder(ids: string[]) {
     revalidatePath('/admin/about')
     revalidatePath('/about')
     revalidatePath('/')
-    revalidateTag('about')
 }
 
 export async function reorderCareerEntry(id: string, direction: 'up' | 'down') {
@@ -82,7 +78,6 @@ export async function reorderCareerEntry(id: string, direction: 'up' | 'down') {
     revalidatePath('/admin/about')
     revalidatePath('/about')
     revalidatePath('/')
-    revalidateTag('about')
 }
 
 // ─── Achievements ─────────────────────────────────────────────────────────────
@@ -105,21 +100,18 @@ export async function createAchievement(formData: FormData) {
 
     revalidatePath('/admin/about')
     revalidatePath('/about')
-    revalidateTag('about')
 }
 
 export async function updateAchievement(id: string, data: { title?: string; description?: string; content?: string | null; year?: string | null; icon?: string | null; sortOrder?: number }) {
     await prisma.achievement.update({ where: { id }, data })
     revalidatePath('/admin/about')
     revalidatePath('/about')
-    revalidateTag('about')
 }
 
 export async function deleteAchievement(id: string) {
     await prisma.achievement.delete({ where: { id } })
     revalidatePath('/admin/about')
     revalidatePath('/about')
-    revalidateTag('about')
 }
 
 // ─── Settings ─────────────────────────────────────────────────────────────────
@@ -132,7 +124,6 @@ export async function updateResumeUrl(url: string) {
     })
     revalidatePath('/admin/about')
     revalidatePath('/about')
-    revalidateTag('settings')
 }
 
 export async function updateBio(bio: string) {
@@ -143,5 +134,4 @@ export async function updateBio(bio: string) {
     })
     revalidatePath('/admin/about')
     revalidatePath('/about')
-    revalidateTag('settings')
 }

@@ -10,13 +10,13 @@ import { getCachedArticles, getCachedPortfolioProjects } from '@/lib/dataCache'
 export const revalidate = 60;
 
 export default async function Home() {
-  // Use cached queries
+  // Use cached queries for max speed
   const [latestInsights, featuredProjects] = await Promise.all([
-    getCachedArticles(),
-    getCachedPortfolioProjects(),
+    getCachedArticles().catch(() => []),
+    getCachedPortfolioProjects().catch(() => []),
   ])
 
-  const articleItems = latestInsights.slice(0, 6).map((insight: any) => ({
+  const articleItems = (latestInsights || []).slice(0, 6).map((insight: any) => ({
     id: insight.id,
     title: insight.title,
     category: insight.category,
@@ -25,7 +25,7 @@ export default async function Home() {
     coverImageUrl: insight.coverImageUrl,
   }))
 
-  const projectItems = featuredProjects.slice(0, 6).map((project: any) => ({
+  const projectItems = (featuredProjects || []).slice(0, 6).map((project: any) => ({
     id: project.id,
     title: project.projectName,
     category: project.category,

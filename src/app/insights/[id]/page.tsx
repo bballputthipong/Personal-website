@@ -186,7 +186,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ id: st
                     )}
 
                     <ArticleContent
-                        html={article.content || ''}
+                        rawHtml={article.content || ''}
                         className="article-content drop-cap"
                     />
 

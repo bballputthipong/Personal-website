@@ -1,7 +1,7 @@
 'use server'
 
 import prisma from '@/lib/prisma'
-import { revalidatePath, revalidateTag } from 'next/cache'
+import { revalidatePath } from 'next/cache'
 
 
 export async function createLife(formData: FormData) {
@@ -57,7 +57,6 @@ export async function createLife(formData: FormData) {
     revalidatePath('/admin/life')
     revalidatePath('/life')
     revalidatePath('/')
-    revalidateTag('life')
 }
 
 export async function deleteLife(id: string) {
@@ -68,5 +67,4 @@ export async function deleteLife(id: string) {
     revalidatePath('/admin/life')
     revalidatePath('/life')
     revalidatePath('/')
-    revalidateTag('life')
 }

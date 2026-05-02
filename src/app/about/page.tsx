@@ -9,12 +9,12 @@ import { getCachedCareerEntries, getCachedAchievements, getCachedResumeUrl, getC
 export const dynamic = 'force-dynamic'
 
 export default async function AboutPage() {
-    // Use cached queries
+    // Use cached queries for max speed
     const [careerEntries, achievements, resumeUrl, bio] = await Promise.all([
-        getCachedCareerEntries(),
-        getCachedAchievements(),
-        getCachedResumeUrl(),
-        getCachedBio()
+        getCachedCareerEntries().catch(() => []),
+        getCachedAchievements().catch(() => []),
+        getCachedResumeUrl().catch(() => ''),
+        getCachedBio().catch(() => '')
     ])
 
     const workExperience = careerEntries

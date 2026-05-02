@@ -4,8 +4,9 @@ import { getCachedPortfolioProjects } from '@/lib/dataCache'
 export const revalidate = 60;
 
 export default async function PortfolioPage() {
-    // Use cached query
-    const projects = await getCachedPortfolioProjects()
+    // Use cached query with max speed fallback
+    const projects = await getCachedPortfolioProjects().catch(() => [])
+    const safeProjects = projects || []
 
     return (
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
@@ -17,10 +18,10 @@ export default async function PortfolioPage() {
             </div>
 
             <div className="space-y-16">
-                {projects.map((project: any, index: number) => (
+                {safeProjects.map((project: any, index: number) => (
                     <article key={project.id} className="relative group">
                         {/* Connecting Line for Timeline feel */}
-                        {index !== projects.length - 1 && (
+                        {index !== safeProjects.length - 1 && (
                             <div className="absolute left-[2.5rem] top-24 bottom-[-4rem] w-px bg-slate-200 hidden md:block" />
                         )}
 

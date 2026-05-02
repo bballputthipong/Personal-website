@@ -9,21 +9,21 @@ export default async function InsightsPage({ searchParams }: { searchParams: Pro
     const initialCategory = resolvedParams.category || ''
     const initialSection  = resolvedParams.section  || ''
 
-    // Use cached queries — fast after first load
+    // Use cached queries for max speed
     const [rawArticles, rawTaxonomy] = await Promise.all([
-        getCachedArticles(),
-        getCachedTaxonomy(),
+        getCachedArticles().catch(() => []),
+        getCachedTaxonomy().catch(() => []),
     ])
 
     const lifeCategoryNames = ['The Bookshelf', 'The Physical', 'The Studio', 'The Culture', 'LIFE']
-    const articleTaxonomy = rawTaxonomy.filter((c: any) => !lifeCategoryNames.includes(c.name))
+    const articleTaxonomy = (rawTaxonomy || []).filter((c: any) => !lifeCategoryNames.includes(c.name))
 
     const taxonomy = articleTaxonomy.map((c: any) => ({
         name: c.name,
-        sections: c.sections.map((s: any) => s.name),
+        sections: (c.sections || []).map((s: any) => s.name),
     }))
 
-    const serializedArticles = rawArticles.map((a: any) => ({
+    const serializedArticles = (rawArticles || []).map((a: any) => ({
         id: a.id,
         title: a.title,
         category: a.category,

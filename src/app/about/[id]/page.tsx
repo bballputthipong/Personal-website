@@ -141,7 +141,7 @@ export default async function AboutDetailPage({ params }: { params: Promise<{ id
                     </header>
 
                     <ArticleContent
-                        html={entry.content || ''}
+                        rawHtml={entry.content || ''}
                         className="article-content drop-cap"
                     />
                 </div>

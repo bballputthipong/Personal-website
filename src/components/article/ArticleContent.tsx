@@ -5,7 +5,7 @@ import ArticleChartBlock from './ArticleChartBlock'
 import { useState, useEffect, useRef, useId } from 'react'
 
 interface ArticleContentProps {
-    html: string
+    rawHtml: string
     className?: string
 }
 
@@ -64,6 +64,7 @@ function AutoIframe({ rawHtml, label }: { rawHtml: string; label: string }) {
             }
             div, table { max-width: 100% !important; }
         </style>`
+        if (!rawHtml) return ''
         const t = rawHtml.trim().toLowerCase()
         const meta = `<meta name="viewport" content="width=device-width, initial-scale=1">`
         if (t.startsWith('<!doctype') || t.startsWith('<html')) {
@@ -118,7 +119,7 @@ function AutoIframe({ rawHtml, label }: { rawHtml: string; label: string }) {
 }
 
 // ── Main parser ───────────────────────────────────────────────────────────────
-export default function ArticleContent({ html, className }: ArticleContentProps) {
+export default function ArticleContent({ rawHtml, className }: ArticleContentProps) {
     const options: HTMLReactParserOptions = {
         replace(domNode) {
             if (!(domNode instanceof Element) || domNode.name !== 'div') return
@@ -164,7 +165,7 @@ export default function ArticleContent({ html, className }: ArticleContentProps)
 
     return (
         <div className={className}>
-            {parse(html || '', options)}
+            {parse(rawHtml || '', options)}
         </div>
     )
 }
