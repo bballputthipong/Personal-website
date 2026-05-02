@@ -49,25 +49,29 @@ function AutoIframe({ rawHtml, label }: { rawHtml: string; label: string }) {
         const overrideCss = `<style>
             * { box-sizing: border-box; }
             html, body { 
-                margin: 0; padding: 0; overflow: hidden; 
-                height: auto !important; min-height: 10px;
+                margin: 0; padding: 0; 
+                min-height: 100%;
                 width: 100% !important;
             }
-            body { display: block; position: relative; }
-            /* Force all content inside to be responsive */
-            img, video, canvas, svg, div, table { 
-                max-width: 100% !important; 
-                height: auto !important; 
-                object-fit: contain;
+            body { 
+                display: block; 
+                position: relative; 
+                overflow-x: hidden;
             }
+            /* Allow charts to define their own height while staying responsive in width */
+            img, video, canvas, svg { 
+                max-width: 100% !important; 
+            }
+            div, table { max-width: 100% !important; }
         </style>`
         const t = rawHtml.trim().toLowerCase()
+        const meta = `<meta name="viewport" content="width=device-width, initial-scale=1">`
         if (t.startsWith('<!doctype') || t.startsWith('<html')) {
             return rawHtml
-                .replace(/<head>/i, '<head>' + overrideCss)
+                .replace(/<head>/i, '<head>' + meta + overrideCss)
                 .replace(/<\/body>/i, script + '</body>')
         }
-        return `<!DOCTYPE html><html><head><meta charset="UTF-8">${overrideCss}</head><body>${rawHtml}${script}</body></html>`
+        return `<!DOCTYPE html><html><head><meta charset="UTF-8">${meta}${overrideCss}</head><body>${rawHtml}${script}</body></html>`
     })()
 
     useEffect(() => {
