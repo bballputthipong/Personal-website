@@ -299,7 +299,17 @@ export const HtmlBoxExtension = Node.create({
     },
 
     parseHTML() {
-        return [{ tag: 'div[data-type="html-box"]' }]
+        return [{ 
+            tag: 'div[data-type="html-box"]',
+            getAttrs: (dom) => {
+                if (typeof dom === 'string') return {}
+                return {
+                    html: decodeURIComponent(dom.getAttribute('data-html') || ''),
+                    label: dom.getAttribute('data-label') || 'Visualization',
+                    height: dom.getAttribute('data-height') || '580'
+                }
+            }
+        }]
     },
 
     renderHTML({ HTMLAttributes }) {
@@ -352,7 +362,7 @@ function HtmlBoxNodeView({ node, updateAttributes, deleteNode }: any) {
     useEffect(() => {
         const handler = (e: MessageEvent) => {
             if (e.data?.type === 'iframe-resize' && e.data.id === iframeId.current && e.data.height > 20) {
-                setIframeHeight(e.data.height + 2)
+                setIframeHeight(e.data.height)
             }
         }
         window.addEventListener('message', handler)

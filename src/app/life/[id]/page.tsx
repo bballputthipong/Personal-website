@@ -17,7 +17,9 @@ export default async function LifeEntryPage({ params }: { params: Promise<{ id: 
         notFound()
     }
 
-    const readTime = Math.ceil((entry.content?.length || 1000) / 1000)
+    const strippedContent = entry.content?.replace(/<[^>]*>?/gm, ' ') || ''
+    const wordCount = strippedContent.trim().split(/\s+/).length
+    const readTime = Math.max(1, Math.ceil(wordCount / 225))
 
     const primaryCategory = entry.categories?.[0]?.category?.name || entry.postType || 'LIFE'
     const tags = entry.tags?.map(t => t.tag.name) || []

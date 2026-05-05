@@ -2,6 +2,7 @@
 
 import parse, { HTMLReactParserOptions, Element } from 'html-react-parser'
 import ArticleChartBlock from './ArticleChartBlock'
+import ArticleSidebarBox from './ArticleSidebarBox'
 import { useState, useEffect, useRef, useId } from 'react'
 
 interface ArticleContentProps {
@@ -158,6 +159,18 @@ export default function ArticleContent({ rawHtml, className }: ArticleContentPro
                     return <AutoIframe rawHtml={rawHtml} label={label} />
                 } catch {
                     return <div className="text-red-500 text-sm p-4 border border-red-200">[HTML block render error]</div>
+                }
+            }
+
+            // Sidebar collapsible boxes
+            if (type === 'sidebar-box') {
+                try {
+                    const label   = domNode.attribs['data-label']   || 'Sidebar'
+                    const title   = domNode.attribs['data-title']   || ''
+                    const content = decodeURIComponent(domNode.attribs['data-content'] || '')
+                    return <ArticleSidebarBox label={label} title={title} content={content} />
+                } catch {
+                    return <div className="text-red-500 text-sm p-4 border border-red-200">[Sidebar block render error]</div>
                 }
             }
         }

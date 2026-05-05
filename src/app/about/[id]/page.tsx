@@ -17,7 +17,9 @@ export default async function AboutDetailPage({ params }: { params: Promise<{ id
     }
 
     const { entry, type } = result
-    const readTime = Math.ceil((entry.content?.length || 1000) / 1000)
+    const strippedContent = entry.content?.replace(/<[^>]*>?/gm, ' ') || ''
+    const wordCount = strippedContent.trim().split(/\s+/).length
+    const readTime = Math.max(1, Math.ceil(wordCount / 225))
 
     return (
         <div className="economist-theme min-h-screen pb-20 pt-8" style={{ background: '#ffffff', color: '#111111' }}>

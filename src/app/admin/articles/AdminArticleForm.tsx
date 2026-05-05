@@ -3,9 +3,9 @@
 import { useState, useEffect } from 'react'
 import {
     Sparkles, Bold, Italic, Strikethrough, Code, Heading1, Heading2, Heading3, Heading4,
-    List, ListOrdered, Quote, Minus, Undo2, Redo2, Image as ImageIcon, BarChart2, X, Plus, Wand2
+    List, ListOrdered, Quote, Minus, Undo2, Redo2, Image as ImageIcon, BarChart2, X, Plus, Wand2, PanelRight, Download
 } from 'lucide-react'
-import { createArticle } from '@/app/actions/article'
+import { createArticle, updateArticle } from '@/app/actions/article'
 import { useEditor, EditorContent } from '@tiptap/react'
 import StarterKit from '@tiptap/starter-kit'
 import Image from '@tiptap/extension-image'
@@ -13,6 +13,7 @@ import Placeholder from '@tiptap/extension-placeholder'
 import { TextStyle } from '@tiptap/extension-text-style'
 import { Color } from '@tiptap/extension-color'
 import { HtmlBoxExtension } from '@/components/admin/ChartBlockExtension'
+import { SidebarBoxExtension } from '@/components/admin/SidebarBoxExtension'
 
 // ─── Shared UI ────────────────────────────────────────────────────────────────
 const ToolBtn = ({ onClick, active, title, children }: { onClick: () => void, active?: boolean, title: string, children: React.ReactNode }) => (
@@ -47,6 +48,7 @@ const MenuBar = ({ editor, isUploading, setIsUploading }: { editor: any, isUploa
         }; input.click()
     }
     const insertHtmlBox = () => { editor.chain().focus().insertContent({ type: 'htmlBox' }).run() }
+    const insertSidebarBox = () => { editor.chain().focus().insertContent({ type: 'sidebarBox' }).run() }
 
     return (
         <div className="flex flex-wrap items-center gap-1 px-3 py-2 bg-slate-50 border-b border-slate-200">
@@ -73,6 +75,7 @@ const MenuBar = ({ editor, isUploading, setIsUploading }: { editor: any, isUploa
             <Sep />
             <ToolBtn onClick={addImage} active={false} title="Insert Image">{isUploading ? <span className="text-[10px] font-bold">...</span> : <ImageIcon size={15} />}</ToolBtn>
             <ToolBtn onClick={insertHtmlBox} active={false} title="Insert HTML/CSS Box"><BarChart2 size={15} /></ToolBtn>
+            <ToolBtn onClick={insertSidebarBox} active={false} title="Insert Sidebar Box"><PanelRight size={15} /></ToolBtn>
             <Sep />
             <ToolBtn onClick={() => editor.chain().focus().undo().run()} active={false} title="Undo"><Undo2 size={15} /></ToolBtn>
             <ToolBtn onClick={() => editor.chain().focus().redo().run()} active={false} title="Redo"><Redo2 size={15} /></ToolBtn>
@@ -84,17 +87,27 @@ const MenuBar = ({ editor, isUploading, setIsUploading }: { editor: any, isUploa
 interface TaxCategory { id: string; name: string; sections: { id: string; name: string }[] }
 
 // ─── Main Form ────────────────────────────────────────────────────────────────
-export default function AdminArticleForm() {
-    const [title, setTitle] = useState('')
+export default function AdminArticleForm({ initialData }: { initialData?: any }) {
+    const [title, setTitle] = useState(initialData?.title || '')
     const [isUploadingImage, setIsUploadingImage] = useState(false)
     const [status, setStatus] = useState<{ type: 'success' | 'error', message: string } | null>(null)
     const [isPublishing, setIsPublishing] = useState(false)
 
+    // PDF custom fields
+    const [pdfTitle, setPdfTitle] = useState(initialData?.pdfTitle || '')
+    const [pdfLinkText, setPdfLinkText] = useState(initialData?.pdfLinkText || '')
+    const [pdfLabel, setPdfLabel] = useState(initialData?.pdfLabel || '')
+
+    // Media removal states
+    const [removeCoverImage, setRemoveCoverImage] = useState(false)
+    const [removePdf, setRemovePdf] = useState(false)
+    const [removePdfCover, setRemovePdfCover] = useState(false)
+
     // Taxonomy state
     const [allCategories, setAllCategories] = useState<TaxCategory[]>([])
-    const [selectedCategoryIds, setSelectedCategoryIds] = useState<string[]>([])
-    const [selectedSectionIds, setSelectedSectionIds] = useState<string[]>([])
-    const [tags, setTags] = useState<string[]>([])
+    const [selectedCategoryIds, setSelectedCategoryIds] = useState<string[]>(initialData?.categories?.map((c: any) => c.categoryId) || [])
+    const [selectedSectionIds, setSelectedSectionIds] = useState<string[]>(initialData?.sections?.map((s: any) => s.sectionId) || [])
+    const [tags, setTags] = useState<string[]>(initialData?.tags?.map((t: any) => t.tag.name) || [])
     const [newTag, setNewTag] = useState('')
     const [isAISuggesting, setIsAISuggesting] = useState(false)
 
@@ -112,9 +125,9 @@ export default function AdminArticleForm() {
     }, [])
 
     const editor = useEditor({
-        extensions: [StarterKit, Image, TextStyle, Color, HtmlBoxExtension, Placeholder.configure({ placeholder: 'Start writing your article here...' })],
+        extensions: [StarterKit, Image, TextStyle, Color, HtmlBoxExtension, SidebarBoxExtension, Placeholder.configure({ placeholder: 'Start writing your article here...' })],
         immediatelyRender: false,
-        content: '',
+        content: initialData?.content || '',
         editorProps: { attributes: { class: 'article-editor-canvas focus:outline-none min-h-[500px] text-[#051c2c]' } },
     })
 
@@ -203,6 +216,10 @@ export default function AdminArticleForm() {
                 const res = await fetch('/api/upload', { method: 'POST', body: uploadData }); const data = await res.json()
                 if (!res.ok) throw new Error(data.error || 'Cover image upload failed')
                 formData.set('coverImageUrl', data.url)
+            } else if (removeCoverImage) {
+                formData.set('coverImageUrl', '')
+            } else if (initialData?.coverImageUrl) {
+                formData.set('coverImageUrl', initialData.coverImageUrl)
             }
             formData.delete('imageFile')
 
@@ -214,13 +231,41 @@ export default function AdminArticleForm() {
                 const res = await fetch('/api/upload', { method: 'POST', body: uploadData }); const data = await res.json()
                 if (!res.ok) throw new Error(data.error || 'PDF upload failed')
                 formData.set('pdfUrl', data.url)
+            } else if (removePdf) {
+                formData.set('pdfUrl', '')
+            } else if (initialData?.pdfUrl) {
+                formData.set('pdfUrl', initialData.pdfUrl)
             }
             formData.delete('pdfFile')
 
-            setStatus({ type: 'success', message: 'Publishing article...' })
-            await createArticle(formData)
-            setStatus({ type: 'success', message: 'Article published successfully!' })
-            setTitle(''); editor.commands.setContent(''); setSelectedCategoryIds([]); setSelectedSectionIds([]); setTags([])
+            // Handle PDF custom cover image
+            const pdfCoverFile = formData.get('pdfCoverFile') as File | null
+            if (pdfCoverFile && pdfCoverFile.name && pdfCoverFile.size > 0) {
+                setStatus({ type: 'success', message: 'Uploading PDF cover image...' })
+                const uploadData = new FormData(); uploadData.append('file', pdfCoverFile); uploadData.append('prefix', 'articles')
+                const res = await fetch('/api/upload', { method: 'POST', body: uploadData }); const data = await res.json()
+                if (!res.ok) throw new Error(data.error || 'PDF Cover image upload failed')
+                formData.set('pdfCoverImageUrl', data.url)
+            } else if (removePdfCover) {
+                formData.set('pdfCoverImageUrl', '')
+            } else if (initialData?.pdfCoverImageUrl) {
+                formData.set('pdfCoverImageUrl', initialData.pdfCoverImageUrl)
+            }
+            formData.delete('pdfCoverFile')
+
+            formData.set('pdfTitle', pdfTitle)
+            formData.set('pdfLinkText', pdfLinkText)
+            formData.set('pdfLabel', pdfLabel)
+
+            setStatus({ type: 'success', message: initialData ? 'Updating article...' : 'Publishing article...' })
+            if (initialData) {
+                await updateArticle(initialData.id, formData)
+                setStatus({ type: 'success', message: 'Article updated successfully!' })
+            } else {
+                await createArticle(formData)
+                setStatus({ type: 'success', message: 'Article published successfully!' })
+                setTitle(''); setPdfTitle(''); setPdfLinkText(''); editor.commands.setContent(''); setSelectedCategoryIds([]); setSelectedSectionIds([]); setTags([])
+            }
         } catch (error: any) {
             setStatus({ type: 'error', message: error.message || 'Failed to publish article.' })
         } finally { setIsPublishing(false) }
@@ -318,7 +363,7 @@ export default function AdminArticleForm() {
                         <Sparkles size={16} className="text-[#00508F]" /> PUBLICATION DETAILS
                     </h3>
                     <label className="block text-xs font-medium text-slate-500 mb-1.5 uppercase tracking-wider">Subheadline</label>
-                    <textarea name="executiveSummary" required rows={4} placeholder="A compelling one-liner or subheadline..."
+                    <textarea name="executiveSummary" required rows={4} placeholder="A compelling one-liner or subheadline..." defaultValue={initialData?.executiveSummary}
                         className="w-full bg-white border border-slate-300 px-3 py-2 text-[#051c2c] outline-none focus:border-[#051c2c] transition-colors resize-none" />
                 </div>
 
@@ -327,23 +372,70 @@ export default function AdminArticleForm() {
                     <h3 className="text-[#051c2c] font-bold text-sm tracking-wide mb-3 border-b border-slate-200 pb-2 flex items-center gap-2">
                         <ImageIcon size={16} className="text-[#00508F]" /> MEDIA
                     </h3>
-                    <div className="space-y-3">
+                    <div className="space-y-4">
                         <div>
-                            <label className="block text-xs font-medium text-slate-500 mb-1.5 uppercase tracking-wider">Cover Image</label>
+                            <label className="block text-xs font-medium text-slate-500 mb-1.5 uppercase tracking-wider">Cover Image (Article)</label>
                             <input type="file" name="imageFile" accept="image/*"
                                 className="w-full text-slate-600 text-xs file:mr-3 file:py-1.5 file:px-3 file:border-0 file:text-xs file:font-semibold file:bg-slate-100 file:text-[#051c2c] hover:file:bg-slate-200 cursor-pointer" />
+                            {initialData?.coverImageUrl && (
+                                <div className="mt-2 flex items-center gap-2">
+                                    <div className="w-10 h-10 bg-slate-200 rounded overflow-hidden">
+                                        <img src={initialData.coverImageUrl} className="w-full h-full object-cover" />
+                                    </div>
+                                    <label className="text-xs text-slate-600 flex items-center gap-1.5">
+                                        <input type="checkbox" checked={removeCoverImage} onChange={e => setRemoveCoverImage(e.target.checked)} />
+                                        Remove current image
+                                    </label>
+                                </div>
+                            )}
                         </div>
-                        <div>
+                        <div className="border-t border-slate-200 pt-3">
                             <label className="block text-xs font-medium text-slate-500 mb-1.5 uppercase tracking-wider">PDF Original</label>
                             <input type="file" name="pdfFile" accept="application/pdf"
+                                className="w-full text-slate-600 text-xs file:mr-3 file:py-1.5 file:px-3 file:border-0 file:text-xs file:font-semibold file:bg-slate-100 file:text-[#051c2c] hover:file:bg-slate-200 cursor-pointer mb-2" />
+                            {initialData?.pdfUrl && (
+                                <div className="mt-1 flex items-center justify-between mb-3">
+                                    <a href={initialData.pdfUrl} target="_blank" className="text-xs text-[#007bff] hover:underline flex items-center gap-1"><Download size={12}/> View current PDF</a>
+                                    <label className="text-xs text-red-500 flex items-center gap-1.5">
+                                        <input type="checkbox" checked={removePdf} onChange={e => setRemovePdf(e.target.checked)} />
+                                        Remove PDF
+                                    </label>
+                                </div>
+                            )}
+                            
+                            <label className="block text-xs font-medium text-slate-500 mb-1.5 uppercase tracking-wider mt-3">PDF Box Label</label>
+                            <input type="text" value={pdfLabel} onChange={e => setPdfLabel(e.target.value)} placeholder="e.g. ATTACHED MEDIA"
+                                className="w-full bg-white border border-slate-300 px-3 py-2 text-sm text-[#051c2c] outline-none focus:border-[#051c2c] transition-colors mb-2" />
+                            
+                            <label className="block text-xs font-medium text-slate-500 mb-1.5 uppercase tracking-wider">PDF Box Title</label>
+                            <input type="text" value={pdfTitle} onChange={e => setPdfTitle(e.target.value)} placeholder="e.g. Shopping in the age of AI"
+                                className="w-full bg-white border border-slate-300 px-3 py-2 text-sm text-[#051c2c] outline-none focus:border-[#051c2c] transition-colors mb-2" />
+                                
+                            <label className="block text-xs font-medium text-slate-500 mb-1.5 uppercase tracking-wider">PDF Box Link Text</label>
+                            <input type="text" value={pdfLinkText} onChange={e => setPdfLinkText(e.target.value)} placeholder="e.g. Full Report (32 pages)"
+                                className="w-full bg-white border border-slate-300 px-3 py-2 text-sm text-[#051c2c] outline-none focus:border-[#051c2c] transition-colors mb-2" />
+
+                            <label className="block text-xs font-medium text-slate-500 mb-1.5 uppercase tracking-wider mt-3">PDF Cover Image</label>
+                            <input type="file" name="pdfCoverFile" accept="image/*"
                                 className="w-full text-slate-600 text-xs file:mr-3 file:py-1.5 file:px-3 file:border-0 file:text-xs file:font-semibold file:bg-slate-100 file:text-[#051c2c] hover:file:bg-slate-200 cursor-pointer" />
+                            {initialData?.pdfCoverImageUrl && (
+                                <div className="mt-2 flex items-center gap-2">
+                                    <div className="w-10 h-10 bg-slate-200 rounded overflow-hidden">
+                                        <img src={initialData.pdfCoverImageUrl} className="w-full h-full object-cover" />
+                                    </div>
+                                    <label className="text-xs text-slate-600 flex items-center gap-1.5">
+                                        <input type="checkbox" checked={removePdfCover} onChange={e => setRemovePdfCover(e.target.checked)} />
+                                        Remove current PDF cover
+                                    </label>
+                                </div>
+                            )}
                         </div>
                     </div>
                 </div>
 
                 <button type="submit" disabled={isPublishing}
                     className="w-full bg-[#051c2c] hover:bg-[#00508F] disabled:opacity-50 disabled:cursor-not-allowed text-white py-4 font-bold tracking-wide transition-all shadow-md hover:shadow-lg mt-auto">
-                    {isPublishing ? 'Publishing...' : 'Publish Article'}
+                    {isPublishing ? (initialData ? 'Updating...' : 'Publishing...') : (initialData ? 'Update Article' : 'Publish Article')}
                 </button>
             </div>
 

@@ -1,6 +1,7 @@
 import prisma from '@/lib/prisma'
 import { deleteArticle } from '@/app/actions/article'
-import { Trash2 } from 'lucide-react'
+import { Trash2, Pencil } from 'lucide-react'
+import Link from 'next/link'
 import AdminArticleForm from './AdminArticleForm'
 
 export const dynamic = 'force-dynamic';
@@ -32,14 +33,19 @@ export default async function AdminArticlesPage() {
                                     <h3 className="text-lg font-medium text-[#051c2c] line-clamp-2 mt-1 mb-2">{article.title}</h3>
                                     <p className="text-sm text-slate-500 line-clamp-3">{article.executiveSummary}</p>
                                 </div>
-                                <form action={async () => {
-                                    'use server'
-                                    await deleteArticle(article.id)
-                                }} className="absolute top-4 right-4">
-                                    <button type="submit" title="Delete Article" className="bg-white/80 backdrop-blur text-slate-400 hover:text-red-500 hover:bg-red-50 p-2 opacity-0 group-hover:opacity-100 transition-all border border-slate-200 group-hover:border-red-200">
-                                        <Trash2 size={16} />
-                                    </button>
-                                </form>
+                                <div className="absolute top-4 right-4 flex gap-2 opacity-0 group-hover:opacity-100 transition-all">
+                                    <Link href={`/admin/articles/${article.id}/edit`} className="bg-white/80 backdrop-blur text-slate-400 hover:text-blue-600 hover:bg-blue-50 p-2 border border-slate-200 hover:border-blue-200 transition-all">
+                                        <Pencil size={16} />
+                                    </Link>
+                                    <form action={async () => {
+                                        'use server'
+                                        await deleteArticle(article.id)
+                                    }}>
+                                        <button type="submit" title="Delete Article" className="bg-white/80 backdrop-blur text-slate-400 hover:text-red-500 hover:bg-red-50 p-2 border border-slate-200 hover:border-red-200 transition-all">
+                                            <Trash2 size={16} />
+                                        </button>
+                                    </form>
+                                </div>
                             </div>
                         ))}
                     </div>

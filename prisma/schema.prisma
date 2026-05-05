@@ -21,6 +21,10 @@ model Article {
   content          String
   coverImageUrl    String?
   pdfUrl           String?
+  pdfTitle         String?
+  pdfCoverImageUrl String?
+  pdfLinkText      String?
+  pdfLabel         String?
   publishedDate    DateTime @default(now())
   createdAt        DateTime @default(now())
   updatedAt        DateTime @updatedAt
