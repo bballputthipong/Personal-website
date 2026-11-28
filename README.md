@@ -23,11 +23,10 @@ node --env-file=.env.local scripts/seed-editorial-preview.cjs
 npm run dev -- --hostname 127.0.0.1
 ```
 
-The seed only accepts the local preview database. To evaluate Tiempos Headline,
-place its test webfont at `public/fonts/local-tiempos.woff2`. This file is ignored
-by Git. Use a licensed webfont for production, or the bundled Source Serif fallback.
-English body copy uses Arial Nova Light when installed and Arial otherwise.
-Thai typography uses the bundled Sarabun and IBM Plex Sans Thai fonts.
+The seed only accepts the local preview database. Both local preview and production
+use the bundled Source Serif and Sarabun headline fonts. English interface text
+uses Arial Nova when installed and Arial otherwise. Thai uses the bundled Sarabun
+and IBM Plex Sans Thai fonts.
 
 For production, configure PostgreSQL, the admin environment values and the
 existing Vercel Blob and Gmail integrations. Leave `LOCAL_PREVIEW` unset.

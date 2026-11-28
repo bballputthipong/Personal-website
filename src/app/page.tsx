@@ -1,7 +1,6 @@
 import Link from 'next/link'
-import { ArrowRight, ArrowUpRight } from 'lucide-react'
-import type { CSSProperties } from 'react'
-import { editorialLanguage } from '@/lib/editorial-language'
+import { ArrowUpRight } from 'lucide-react'
+import { HomeHeroStage } from '@/components/editorial/HomeHeroStage'
 import { sectorHref, sectorLabel } from '@/lib/editorial-taxonomy'
 import { EditorialImage } from '@/components/editorial/Editorial'
 import { EditorialEntryLink } from '@/components/editorial/EditorialSpread'
@@ -42,11 +41,6 @@ export default async function Home() {
   const [lead, ...secondary] = [featured, ...articles.filter(({ id }) => id !== featured?.id)].filter((article) => article !== null)
   const [projectLead, ...projectList] = prioritizeProjects(projects)
   const journey = careerSlides(work)
-  const portraitFocus = {
-    '--hero-focus-x': `${Number(home.heroFocalX)}%`,
-    '--hero-focus-y': `${Number(home.heroFocalY)}%`,
-  } as CSSProperties
-
   const toEntry = (article: NonNullable<typeof lead>) => ({
     id: article.id,
     title: article.title,
@@ -60,18 +54,7 @@ export default async function Home() {
   return (
     <>
       <section className="front-hero" aria-labelledby="home-title">
-        <div className="front-hero-stage" style={portraitFocus}>
-          <div className="front-portrait">
-            <EditorialImage src={home.heroImage} alt={home.heroAlt} sizes="(max-width: 680px) 100vw, (max-width: 1000px) 68vw, 61vw" priority />
-          </div>
-          <div className="shell front-hero-content">
-            <div className="front-intro">
-              <h1 id="home-title" lang={editorialLanguage(home.heroTitle)}>{home.heroTitle}</h1>
-              <p className="front-deck" lang={editorialLanguage(home.heroIntro)}>{home.heroIntro}</p>
-              <Link href={home.heroLink} className="front-action">{home.heroButton}<ArrowRight size={16} aria-hidden="true" /></Link>
-            </div>
-          </div>
-        </div>
+        <HomeHeroStage content={home} />
         <div className="front-home-meta"><div className="shell">
           <span>Based in Bangkok, Thailand</span>
           <nav aria-label="Profile links"><a href={linkedIn}>LinkedIn</a><a href="https://github.com/bballputthipong">GitHub</a><a href={email}>Email</a></nav>

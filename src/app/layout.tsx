@@ -15,7 +15,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const taxonomy = await getCachedTaxonomy().catch(() => [])
   const sectors = insightSectors(taxonomy).map(({ name, sections }) => ({ name, sections: sections.map(({ name }) => ({ name })) }))
   return (
-    <html lang="en" data-scroll-behavior="smooth" className={process.env.LOCAL_PREVIEW === '1' ? 'local-preview' : undefined}>
+    <html lang="en" data-scroll-behavior="smooth">
       <body>
         <a href="#main-content" className="skip-link">Skip to content</a>
         <Navigation sectors={sectors} />

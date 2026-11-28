@@ -41,7 +41,7 @@ export default function LifeMasonry({ posts, category }: { posts: LifePost[]; ca
   if (!posts.length) return <div className="empty-note">No posts in this category yet. {category && <Link className="text-link" href="/life">View all posts</Link>}</div>
   return <>
     <div className="life-masonry" ref={grid}>
-      {posts.slice(0, count).map((post) => <div className="life-masonry-item" key={post.id}><LifeCard post={post} category={category} /></div>)}
+      {posts.slice(0, count).map((post, index) => <div className="life-masonry-item" key={post.id}><LifeCard post={post} category={category} eager={index < 2} /></div>)}
     </div>
     {count < posts.length && <div className="life-load"><button type="button" className="button button-dark" onClick={() => setLimit(count + 12)}>Load more</button></div>}
   </>

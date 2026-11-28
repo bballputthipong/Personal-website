@@ -1,7 +1,6 @@
 @import "tailwindcss";
 @plugin "@tailwindcss/typography";
 
-@font-face { font-family: 'Tiempos Preview'; src: local('Tiempos Headline'), url('/fonts/local-tiempos.woff2') format('woff2'); font-weight: 300 900; font-display: swap; unicode-range: U+0000-024F, U+2000-206F; }
 @font-face { font-family: 'Source Serif'; src: url('/fonts/source-serif.woff2') format('woff2'); font-weight: 200 900; font-display: swap; }
 @font-face { font-family: 'Sarabun Thai'; src: url('/fonts/sarabun-600-thai.woff2') format('woff2'); font-weight: 400 900; font-display: swap; unicode-range: U+0E00-0E7F; }
 @font-face { font-family: 'Sarabun Reading'; src: url('/fonts/sarabun-300-latin.woff2') format('woff2'); font-weight: 300; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+2000-206F, U+20AC, U+2212; }
@@ -38,7 +37,6 @@
   --font-ibm-thai: 'Plex Thai';
 }
 
-.local-preview { --headline: 'Sarabun Thai', 'Tiempos Preview', 'Source Serif', Georgia, serif; }
 html[data-scroll-behavior="smooth"] { scroll-behavior: smooth; }
 
 @theme inline {
@@ -546,7 +544,7 @@ body:has(.cms-article-preview[open]) { overflow: hidden; }
 .front-hero-content { position: relative; z-index: 1; padding-block: clamp(64px, 5vw, 80px); }
 .front-intro { width: 48%; }
 .front-focus .kicker, .front-project-copy .kicker { color: var(--cyan); }
-.front-intro h1 { font: 500 clamp(2.85rem, min(5.6vw, 9.2svh), 5.3rem)/1.01 var(--headline); letter-spacing: -.045em; margin-bottom: 19px; max-width: 15ch; text-wrap: balance; }
+.front-hero-title { font: 500 clamp(2.85rem, min(5.6vw, 9.2svh), 5.3rem)/1.01 var(--headline); letter-spacing: -.045em; margin-bottom: 19px; max-width: 15ch; text-wrap: balance; }
 .front-deck { font-size: clamp(1.04rem, 1.5vw, 1.26rem); color: #dae8ef; max-width: 46ch; line-height: 1.55; }
 .front-action { display: inline-flex; align-items: center; min-height: 44px; width: fit-content; font-weight: 700; color: var(--cyan); border-bottom: 1px solid #6796a6; margin-top: 16px; transition: color var(--motion-fast) var(--motion-ease), border-color var(--motion-fast) var(--motion-ease); }
 .front-action:hover { color: white; border-color: white; }
@@ -576,7 +574,7 @@ body:has(.cms-article-preview[open]) { overflow: hidden; }
   .front-hero-stage::after { background: linear-gradient(180deg, transparent 23%, #051c2c21 34%, #051c2cb8 49%, var(--hero-navy) 69%); }
   .front-hero-content { padding: 0 0 clamp(28px, 7svh, 64px); }
   .front-intro { width: 100%; }
-  .front-intro h1 { font-size: clamp(2.65rem, 9vw, 4.5rem); }
+  .front-hero-title { font-size: clamp(2.65rem, 9vw, 4.5rem); }
 }
 .front-home-meta { background: #142f40; }
 .front-home-meta .shell { min-height: 50px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 4px 15px; font-size: .85rem; color: #e0edf2; }
@@ -780,8 +778,6 @@ body:has(.cms-article-preview[open]) { overflow: hidden; }
 .life-card { display: block; }
 .life-card:hover .life-tile { filter: brightness(.95); }
 .life-tile { position: relative; border-radius: 10px; overflow: hidden; background: #e6eef1; color: var(--ink); transition: filter var(--motion-standard) var(--motion-ease); }
-.life-tile-text { background: #edf2ee; height: 100%; display: flex; align-items: center; padding: 28px clamp(11px,2vw,26px) 12px; }
-.life-tile-text p { font: 500 clamp(.91rem,1.7vw,1.36rem)/1.35 var(--headline); overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; }
 .life-category-badge { position: absolute; top: 8px; right: 8px; width: 32px; height: 32px; display: grid; place-items: center; border-radius: 50%; background: rgba(5,28,44,.7); color: white; }
 .life-count, .life-play { position: absolute; background: rgba(5,28,44,.7); color: white; display: flex; align-items: center; gap: 4px; border-radius: 4px; padding: 4px 6px; font-size: .78rem; }
 .life-count { bottom: 7px; left: 7px; }
@@ -831,8 +827,6 @@ body:has(.cms-article-preview[open]) { overflow: hidden; }
 .life-upload-row button:disabled { opacity: .4; cursor: default; }
 .life-drop { border: 1px dashed #89aab9; padding: 11px; }
 .life-admin-list article > .life-admin-thumb { width: 68px; flex: 0 0 68px; }
-.life-admin-list .life-tile-text { padding: 10px; }
-.life-admin-list .life-tile-text p { font-size: .56rem; }
 @media (max-width:1023px) {
   .life-shell { width: calc(100% - 40px); }
   .life-masonry { --life-columns: 3; --life-vertical: 18px; column-gap: 16px; }
