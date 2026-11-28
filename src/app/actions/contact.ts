@@ -3,6 +3,8 @@
 import nodemailer from 'nodemailer'
 
 export async function sendContactEmail(prevState: any, formData: FormData) {
+    if (process.env.LOCAL_PREVIEW === '1') return { success: true, message: 'Preview submission complete. No email was sent.' }
+
     const name = formData.get('name') as string
     const email = formData.get('email') as string
     const subject = formData.get('subject') as string

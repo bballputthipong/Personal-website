@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  devIndicators: false,
   serverExternalPackages: ["pdf-parse"],
   experimental: {
     // @ts-ignore: Next.js 15+ middleware body limit

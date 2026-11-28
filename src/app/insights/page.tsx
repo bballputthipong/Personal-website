@@ -1,50 +1,33 @@
-import { Suspense } from "react";
-import InsightsFilter from "./InsightsFilter";
-import { getCachedArticles, getCachedTaxonomy } from '@/lib/dataCache';
+import { Archive, type ArchiveFilters } from '@/components/editorial/Archive'
+import { getCachedHome, getCachedArticleIndex, getCachedTaxonomy } from '@/lib/dataCache'
+import { homeDefaults, insightSectorIntroKeys } from '@/lib/home-content'
+import { insightSectors, sectorLabel } from '@/lib/editorial-taxonomy'
 
-export const dynamic = 'force-dynamic';
+export const metadata = { title: 'Insights' }
 
-export default async function InsightsPage({ searchParams }: { searchParams: Promise<{ category?: string, section?: string }> }) {
-    const resolvedParams = await searchParams
-    const initialCategory = resolvedParams.category || ''
-    const initialSection  = resolvedParams.section  || ''
-
-    // Use cached queries for max speed
-    const [rawArticles, rawTaxonomy] = await Promise.all([
-        getCachedArticles().catch(() => []),
-        getCachedTaxonomy().catch(() => []),
-    ])
-
-    const lifeCategoryNames = ['The Bookshelf', 'The Physical', 'The Studio', 'The Culture', 'LIFE']
-    const articleTaxonomy = (rawTaxonomy || []).filter((c: any) => !lifeCategoryNames.includes(c.name))
-
-    const taxonomy = articleTaxonomy.map((c: any) => ({
-        name: c.name,
-        sections: (c.sections || []).map((s: any) => s.name),
-    }))
-
-    const serializedArticles = (rawArticles || []).map((a: any) => ({
-        id: a.id,
-        title: a.title,
-        category: a.category,
-        executiveSummary: a.executiveSummary,
-        publishedDate: typeof a.publishedDate === 'string' ? a.publishedDate : (a.publishedDate?.toISOString() || null),
-        coverImageUrl: a.coverImageUrl,
-        categoryNames: a.categories?.map((ac: any) => ac.category?.name) || [],
-        sectionNames:  a.sections?.map((as: any)  => as.section?.name)  || [],
-        tagNames:      a.tags?.map((at: any)       => at.tag?.name)      || [],
-    }))
-
-    return (
-        <div className="bg-white">
-            <Suspense fallback={<div className="min-h-screen bg-[#051c2c]" />}>
-                <InsightsFilter
-                    articles={serializedArticles}
-                    taxonomy={taxonomy}
-                    initialCategory={initialCategory}
-                    initialSection={initialSection}
-                />
-            </Suspense>
-        </div>
-    )
+export default async function InsightsPage({ searchParams }: { searchParams: Promise<ArchiveFilters> }) {
+  const [filters, articles, taxonomy, copy] = await Promise.all([
+    searchParams, getCachedArticleIndex().catch(() => []), getCachedTaxonomy().catch(() => []),
+    getCachedHome().catch(() => homeDefaults),
+  ])
+  const sectors = insightSectors(taxonomy)
+  const sectorIntros = Object.fromEntries(Object.entries(insightSectorIntroKeys).map(([sector, key]) => [sector, copy[key]]))
+  const categories = articles.map(({ category }) => category)
+  const stories = articles.map((article) => ({
+    id: article.id,
+    title: article.title,
+    summary: article.executiveSummary,
+    category: sectorLabel(article.category),
+    image: article.coverImageUrl,
+    date: article.publishedDate,
+    categories: article.categories.map(({ category }) => category.name),
+    sections: article.sections.map(({ section }) => section.name),
+    sample: article.tags.some(({ tag }) => tag.name === 'Editorial sample'),
+    tags: article.tags.map(({ tag }) => tag.name),
+  }))
+  if (!(filters.category || filters.section || filters.q) && copy.featuredArticle) {
+    stories.sort((a, b) => Number(b.id === copy.featuredArticle) - Number(a.id === copy.featuredArticle))
+  }
+  return <Archive title={copy.insightsPageTitle} intro={copy.insightsPageIntro} stories={stories} categories={categories}
+    sectors={sectors} sectorIntros={sectorIntros} filters={filters} base="/insights" />
 }

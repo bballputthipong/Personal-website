@@ -23,6 +23,7 @@ model Article {
   pdfUrl           String?
   pdfTitle         String?
   pdfCoverImageUrl String?
+  pdfCoverLayout   String?
   pdfLinkText      String?
   pdfLabel         String?
   publishedDate    DateTime @default(now())
@@ -41,6 +42,19 @@ model Portfolio {
   methodology      String
   keyResults       String
   pdfAttachmentUrl String?
+  summary          String?
+  role             String?
+  period           String?
+  coverImageUrl    String?
+  coverAlt         String?
+  coverCaption     String?
+  methodologyImage String?
+  methodologyWorkflow String?
+  methodologyAlt   String?
+  takeaways        String?
+  reportLabel      String?
+  published        Boolean  @default(true)
+  featured         Boolean  @default(false)
   createdAt        DateTime @default(now())
   updatedAt        DateTime @updatedAt
 }
@@ -55,6 +69,10 @@ model Life {
   imageUrl         String?  // Legacy field
   coverImageUrl    String?
   pdfUrl           String?
+  journal          Json?
+  published        Boolean  @default(true)
+  publishedAt      DateTime?
+  mockKey          String?  @unique
   createdAt        DateTime @default(now())
   updatedAt        DateTime @updatedAt
   categories       LifeCategory[]
@@ -72,6 +90,9 @@ model CareerEntry {
   year        String
   description String
   content     String?  // Rich full-page content for "Explore More" detail page
+  journeyImage String?
+  journeyFocalX Int @default(50)
+  journeyFocalY Int @default(50)
   sortOrder   Int      @default(0)
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
@@ -171,3 +192,9 @@ model GlobalSetting {
   updatedAt DateTime @updatedAt
 }
 
+
+model LifeAsset {
+  id          String @id
+  location    String
+  contentType String
+}

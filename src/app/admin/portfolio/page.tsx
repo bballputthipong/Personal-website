@@ -1,48 +1,67 @@
+import Link from 'next/link'
+import { notFound } from 'next/navigation'
 import prisma from '@/lib/prisma'
 import { deletePortfolio } from '@/app/actions/portfolio'
-import { Trash2 } from 'lucide-react'
+import { requireAdmin } from '@/lib/admin-session'
 import AdminPortfolioForm from './AdminPortfolioForm'
 
-export const dynamic = 'force-dynamic';
+export const dynamic = 'force-dynamic'
 
+type Params = { edit?: string; new?: string; q?: string; status?: string }
 
-export default async function AdminPortfolioPage() {
-    const projects = await prisma.portfolio.findMany({
-        orderBy: { createdAt: 'desc' }
-    })
+export default async function AdminPortfolioPage({ searchParams }: { searchParams: Promise<Params> }) {
+  await requireAdmin()
+  const [{ edit, new: create, q, status }, projects] = await Promise.all([
+    searchParams,
+    prisma.portfolio.findMany({ orderBy: { updatedAt: 'desc' } }),
+  ])
+  const selected = typeof edit === 'string' ? projects.find(({ id }) => id === edit) : undefined
+  if (edit && !selected) notFound()
+  const categories = [...new Set(projects.map(({ category }) => category))].sort()
+  const query = typeof q === 'string' ? q.trim().slice(0, 200) : ''
+  const visible = projects.filter(({ projectName, category, published }) =>
+    (!query || `${projectName} ${category}`.toLowerCase().includes(query.toLowerCase())) &&
+    (status === 'draft' ? !published : status === 'published' ? published : true))
 
-    return (
+  return <div className="project-cms">
+    <div className="section-heading">
+      <div>
+        <p className="kicker">Content management</p>
+        <h1>{selected ? 'Edit project' : create ? 'New project' : 'Projects & Research'}</h1>
+      </div>
+      {selected || create ? <Link href="/admin/portfolio" className="text-link">Back to projects</Link> : <Link className="button button-dark" href="/admin/portfolio?new=1">New project</Link>}
+    </div>
+    {selected || create ? <>
+      {selected && <p className="project-cms-hint">{selected.published ? 'Published' : 'Draft'} · {selected.projectName}</p>}
+      <AdminPortfolioForm project={selected} categories={categories} key={selected?.id ?? 'new'} />
+      {selected && <details className="project-cms-delete">
+        <summary>Delete project</summary>
+        <p>Deleting this project permanently removes its content.</p>
+        <form action={async () => {
+          'use server'
+          await deletePortfolio(selected.id)
+          const { redirect } = await import('next/navigation')
+          redirect('/admin/portfolio')
+        }}><button className="button project-cms-secondary">Confirm permanent deletion</button></form>
+      </details>}
+    </> : <>
+      <form action="/admin/portfolio" className="filter-bar">
+        <label className="filter-search">Search projects<input name="q" type="search" defaultValue={query} placeholder="Title or category" /></label>
+        <label>Status<select name="status" defaultValue={status === 'draft' || status === 'published' ? status : ''}>
+          <option value="">All statuses</option><option value="published">Published</option><option value="draft">Draft</option>
+        </select></label>
+        <button className="button button-dark">Filter</button>
+      </form>
+      <p className="archive-count">{visible.length} {visible.length === 1 ? 'project' : 'projects'}</p>
+      <div className="project-cms-list">{visible.map((project) => <article key={project.id}>
         <div>
-            <h1 className="text-3xl font-serif text-[#051c2c] mb-8">Manage Projects & Research</h1>
-
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                <div className="lg:col-span-1 bg-white p-6 border border-slate-200 shadow-sm">
-                    <h2 className="text-xl font-bold text-[#051c2c] mb-6">New Project</h2>
-                    <AdminPortfolioForm />
-                </div>
-
-                <div className="lg:col-span-2 space-y-4">
-                    <h2 className="text-xl font-bold text-[#051c2c] mb-6">Existing Projects</h2>
-                    {projects.map((project: any) => (
-                        <div key={project.id} className="bg-white p-4 border border-slate-200 flex justify-between items-start group hover:border-[#051c2c] transition-colors shadow-sm hover:shadow-md">
-                            <div>
-                                <span className="text-xs text-[#00508F] font-bold uppercase tracking-wider">{project.category}</span>
-                                <h3 className="text-lg font-medium text-[#051c2c] line-clamp-1">{project.projectName}</h3>
-                                <p className="text-sm text-slate-500 line-clamp-1">{project.problemStatement}</p>
-                            </div>
-                            <form action={async () => {
-                                'use server'
-                                await deletePortfolio(project.id)
-                            }}>
-                                <button type="submit" className="text-slate-500 hover:text-red-500 p-2 opacity-0 group-hover:opacity-100 transition-all">
-                                    <Trash2 size={18} />
-                                </button>
-                            </form>
-                        </div>
-                    ))}
-                    {projects.length === 0 && <p className="text-slate-500">No projects added yet.</p>}
-                </div>
-            </div>
+          <p className="kicker">{project.published ? 'Published' : 'Draft'}{project.featured ? ' · Featured' : ''} · {project.category}</p>
+          <h2><Link href={`/admin/portfolio?edit=${project.id}`}>{project.projectName}</Link></h2>
+          <p className="project-excerpt">{project.summary || project.problemStatement}</p>
         </div>
-    )
+        <Link className="text-link" href={`/admin/portfolio?edit=${project.id}`}>Edit</Link>
+      </article>)}</div>
+      {visible.length === 0 && <p className="empty-note">No matching projects.</p>}
+    </>}
+  </div>
 }

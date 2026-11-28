@@ -1,6 +1,5 @@
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
-import { ArrowLeft } from 'lucide-react'
 import ArticleContent from '@/components/article/ArticleContent'
 import { getCachedAboutDetail } from '@/lib/dataCache'
 
@@ -22,7 +21,7 @@ export default async function AboutDetailPage({ params }: { params: Promise<{ id
     const readTime = Math.max(1, Math.ceil(wordCount / 225))
 
     return (
-        <div className="economist-theme min-h-screen pb-20 pt-8" style={{ background: '#ffffff', color: '#111111' }}>
+        <div className="economist-theme pb-16" style={{ background: '#ffffff', color: '#111111' }}>
             <style dangerouslySetInnerHTML={{
                 __html: `
                 .economist-theme-article {
@@ -111,25 +110,25 @@ export default async function AboutDetailPage({ params }: { params: Promise<{ id
                 }
             `}} />
 
-            <div className="economist-theme-article min-h-screen pb-20 pt-8 bg-white text-[#111111]">
-                <div className="max-w-4xl mx-auto px-4 sm:px-6 mt-16">
-                    <Link href="/about" className="inline-flex items-center text-xs font-sans font-semibold tracking-widest text-slate-500 hover:text-[#00508F] transition-colors mb-12 uppercase">
-                        <ArrowLeft size={14} className="mr-2" /> Back to About
+            <div className="economist-theme-article pb-16 bg-white text-[#111111]">
+                <div className="reading-width">
+                    <Link href="/about" className="text-link">
+                        Back to About
                     </Link>
 
-                    <header className="mb-10">
-                        <div className="mb-4 font-sans text-[11px] font-semibold tracking-widest uppercase text-[#00508F]">
+                    <header className="reading-header">
+                        <div className="kicker">
                             {type === 'career' ? `${entry.company} · ${entry.year}` : `Achievement ${entry.year ? `· ${entry.year}` : ''}`}
                         </div>
 
-                        <h1 className="mb-4 font-serif font-black text-5xl sm:text-6xl leading-[1.1] tracking-tight text-[#0a1526] border-none">
+                        <h1>
                             {entry.title}
                         </h1>
 
-                        <p className="border-l-[4px] border-[#0a1526] pl-6 mb-7 text-slate-700 leading-relaxed text-xl font-medium italic font-serif"
+                        <div className="reading-summary"
                             dangerouslySetInnerHTML={{ __html: entry.description }} />
 
-                        <div className="flex items-center gap-4 py-2 border-y border-slate-200 mb-10 font-sans text-xs text-slate-500">
+                        <div className="reading-meta">
                             <span>{entry.year}</span>
                             {type === 'career' && (
                                 <>
@@ -144,7 +143,7 @@ export default async function AboutDetailPage({ params }: { params: Promise<{ id
 
                     <ArticleContent
                         rawHtml={entry.content || ''}
-                        className="article-content drop-cap"
+                        className="article-content"
                     />
                 </div>
             </div>

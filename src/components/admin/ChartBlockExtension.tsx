@@ -357,11 +357,12 @@ function HtmlBoxNodeView({ node, updateAttributes, deleteNode }: any) {
     }
 
     const iframeId = useRef(`hb-${Math.random().toString(36).slice(2)}`)
+    const frame = useRef<HTMLIFrameElement>(null)
     const [iframeHeight, setIframeHeight] = useState(Number(height) || 300)
 
     useEffect(() => {
         const handler = (e: MessageEvent) => {
-            if (e.data?.type === 'iframe-resize' && e.data.id === iframeId.current && e.data.height > 20) {
+            if (e.source === frame.current?.contentWindow && e.data?.type === 'iframe-resize' && e.data.id === iframeId.current && Number.isFinite(e.data.height) && e.data.height > 20) {
                 setIframeHeight(e.data.height)
             }
         }
@@ -471,8 +472,10 @@ function HtmlBoxNodeView({ node, updateAttributes, deleteNode }: any) {
                 {/* ── Step 3: Preview ── */}
                 {step === 'preview' && (
                     <iframe
+                        ref={frame}
                         key={iframeId.current}
                         srcDoc={toIframeSrc(html, iframeId.current)}
+                        sandbox="allow-scripts"
                         style={{ width: '100%', height: iframeHeight, border: 'none', display: 'block', transition: 'height 0.2s ease' }}
                         title={label}
                     />

@@ -1,40 +1,26 @@
-import { Suspense } from 'react';
-import LifeFilter from "./LifeFilter";
-import { getCachedLifeEntries, getCachedLifeCategories } from '@/lib/dataCache';
+import Link from 'next/link'
+import { lifeCategories } from '@/lib/life-journal'
+import { getJournalPosts } from '@/lib/life-data'
+import { getCachedHome } from '@/lib/dataCache'
+import { homeDefaults } from '@/lib/home-content'
+import { CategoryIcon } from '@/components/life/LifeCard'
+import LifeMasonry from '@/components/life/LifeMasonry'
 
-export const dynamic = 'force-dynamic';
+export const metadata = { title: 'Life' }
 
 export default async function LifePage({ searchParams }: { searchParams: Promise<{ category?: string }> }) {
-    const resolvedParams = await searchParams
-    const initialCategory = resolvedParams.category || ''
-
-    // Use cached queries for max speed
-    const [entries, categories] = await Promise.all([
-        getCachedLifeEntries().catch(() => []),
-        getCachedLifeCategories().catch(() => []),
-    ])
-
-    // Serialize for client — pass full taxonomy
-    const serializedEntries = (entries || []).map((a: any) => ({
-        id: a.id,
-        title: a.title,
-        category: a.categories?.[0]?.category?.name || a.postType || 'Uncategorized',
-        executiveSummary: a.executiveSummary,
-        createdAt: typeof a.createdAt === 'string' ? a.createdAt : (a.createdAt?.toISOString() || null),
-        coverImageUrl: a.coverImageUrl || a.imageUrl, // Handle legacy imageUrl
-        categoryNames: a.categories?.length > 0 ? a.categories.map((ac: any) => ac.category?.name) : (a.postType ? [a.postType] : []),
-        tagNames: a.tags?.map((at: any) => at.tag?.name) || [],
-    }))
-
-    const taxonomy = (categories || []).map((c: any) => ({
-        name: c.name,
-    }))
-
-    return (
-        <div className="min-h-screen pb-20 bg-white">
-            <Suspense fallback={<div className="min-h-screen bg-white" />}>
-                <LifeFilter articles={serializedEntries} taxonomy={taxonomy} initialCategory={initialCategory} />
-            </Suspense>
-        </div>
-    )
+  const [{ category: requested }, copy, posts] = await Promise.all([
+    searchParams, getCachedHome().catch(() => homeDefaults), getJournalPosts().catch(() => null),
+  ])
+  const category = lifeCategories.find((value) => value === requested)
+  const feed = posts?.filter((post) => !category || post.category === category).map((post) => ({ ...post, detail: '', legacyContent: undefined, pdfUrl: undefined }))
+  return <section className="life-shell">
+    <header className="life-header"><h1>{copy.lifePageTitle}</h1><p>{copy.lifePageIntro}</p></header>
+    <nav className="life-filters" aria-label="Life categories">
+      <Link href="/life" aria-current={!category ? 'page' : undefined}>All</Link>
+      {lifeCategories.map((value) => <Link key={value} href={`/life?category=${encodeURIComponent(value)}`} aria-current={category === value ? 'page' : undefined}><CategoryIcon category={value} />{value}</Link>)}
+    </nav>
+    {feed ? <LifeMasonry key={category || 'all'} category={category} posts={feed} />
+      : <p className="empty-note" role="status">The journal could not be loaded. <Link href="/life" className="text-link">Try again</Link></p>}
+  </section>
 }

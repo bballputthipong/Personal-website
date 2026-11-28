@@ -2,27 +2,30 @@
 
 import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
+import { adminCookie, createAdminSession, equalSecret, sessionLifetime } from '@/lib/admin-session'
 
 export async function login(formData: FormData) {
-    const username = formData.get('username') as string
-    const password = formData.get('password') as string
+  const username = String(formData.get('username') ?? '')
+  const password = String(formData.get('password') ?? '')
+  const expected = process.env.ADMIN_PASSWORD
+  if (!expected || !equalSecret(username, process.env.ADMIN_USERNAME || 'admin') || !equalSecret(password, expected)) {
+    return { error: 'Invalid username or password' }
+  }
 
-    // Simple hardcoded credentials for demo purposes
-    if (username === 'admin' && password === 'password123') {
-        (await cookies()).set('admin_session', 'authenticated', {
-            httpOnly: true,
-            secure: process.env.NODE_ENV === 'production',
-            maxAge: 60 * 60 * 24 * 7, // 1 week
-            path: '/',
-        })
-
-        redirect('/admin')
-    } else {
-        return { error: 'Invalid username or password' }
-    }
+  const session = createAdminSession()
+  if (!session) return { error: 'The admin session is not configured.' }
+  const store = await cookies()
+  store.set(adminCookie, session, {
+    httpOnly: true,
+    sameSite: 'lax',
+    secure: process.env.NODE_ENV === 'production' && process.env.LOCAL_PREVIEW !== '1',
+    maxAge: sessionLifetime,
+    path: '/',
+  })
+  redirect('/admin')
 }
 
 export async function logout() {
-    (await cookies()).delete('admin_session')
-    redirect('/admin/login')
+  (await cookies()).delete(adminCookie)
+  redirect('/admin/login')
 }

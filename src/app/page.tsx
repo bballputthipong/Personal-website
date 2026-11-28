@@ -1,99 +1,150 @@
 import Link from 'next/link'
-import { ArrowRight, Briefcase, BookOpen, Code2, TrendingUp } from 'lucide-react'
-import Scene from '@/components/3d/Scene'
-import { Suspense } from 'react'
-import HomeCarousel from '@/components/home/HomeCarousel'
-import { getCachedArticles, getCachedPortfolioProjects } from '@/lib/dataCache'
+import { ArrowRight, ArrowUpRight } from 'lucide-react'
+import type { CSSProperties } from 'react'
+import { editorialLanguage } from '@/lib/editorial-language'
+import { sectorHref, sectorLabel } from '@/lib/editorial-taxonomy'
+import { EditorialImage } from '@/components/editorial/Editorial'
+import { EditorialEntryLink } from '@/components/editorial/EditorialSpread'
+import { getCachedArticleIndex, getCachedArticlePreview, getCachedCareerEntries, getCachedHome, getCachedPortfolioProjects } from '@/lib/dataCache'
+import { prioritizeProjects, projectArtwork, projectCategoryLabel } from '@/lib/project-presentation'
+import { homeDefaults, homeLifeCards } from '@/lib/home-content'
+import CareerJourney from '@/components/editorial/CareerJourney'
+import { careerSlides } from '@/lib/career-journey'
 
-// Remove force-dynamic to allow Next.js to cache the page
-// We still use cached data functions with revalidation.
-export const revalidate = 60;
+export const revalidate = 60
+
+const focus = [
+  { title: 'Strategy & business', detail: 'Consulting, market analysis and decisions about how organisations grow.', href: sectorHref('BUSINESS STRATEGY') },
+  { title: 'Product & innovation', detail: 'Product development, entrepreneurship and the work of turning ideas into useful tools.', href: '/portfolio' },
+  { title: 'Data & technology', detail: 'Research on data, AI and how technology changes the way teams work.', href: sectorHref('TECH & AI') },
+]
+
+const linkedIn = 'https://www.linkedin.com/in/putthipong-sakunyangyuncheroen-4464b6223/'
+const email = 'mailto:Putthipongsakun.work@gmail.com'
+
+function SectionHeader({ label, title, id, href, link }: { label?: string; title: string; id: string; href?: string; link?: string }) {
+  return <div className="landing-section-header">
+    <div>{label && <p className="kicker">{label}</p>}<h2 id={id} className="landing-title">{title}</h2></div>
+    {href && link && <Link href={href} className="landing-link">{link}</Link>}
+  </div>
+}
 
 export default async function Home() {
-  // Use cached queries for max speed
-  const [latestInsights, featuredProjects] = await Promise.all([
-    getCachedArticles().catch(() => []),
+  const [home, articles, projects, work] = await Promise.all([
+    getCachedHome().catch(() => homeDefaults),
+    getCachedArticleIndex(8).catch(() => []),
     getCachedPortfolioProjects().catch(() => []),
+    getCachedCareerEntries().catch(() => []),
   ])
+  const featured = home.featuredArticle
+    ? articles.find(({ id }) => id === home.featuredArticle) ?? await getCachedArticlePreview(home.featuredArticle).catch(() => null)
+    : null
+  const [lead, ...secondary] = [featured, ...articles.filter(({ id }) => id !== featured?.id)].filter((article) => article !== null)
+  const [projectLead, ...projectList] = prioritizeProjects(projects)
+  const journey = careerSlides(work)
+  const portraitFocus = {
+    '--hero-focus-x': `${Number(home.heroFocalX)}%`,
+    '--hero-focus-y': `${Number(home.heroFocalY)}%`,
+  } as CSSProperties
 
-  const articleItems = (latestInsights || []).slice(0, 6).map((insight: any) => ({
-    id: insight.id,
-    title: insight.title,
-    category: insight.category,
-    summary: insight.executiveSummary,
-    href: `/insights/${insight.id}`,
-    coverImageUrl: insight.coverImageUrl,
-  }))
-
-  const projectItems = (featuredProjects || []).slice(0, 6).map((project: any) => ({
-    id: project.id,
-    title: project.projectName,
-    category: project.category,
-    summary: project.problemStatement,
-    href: `/portfolio`,
-    coverImageUrl: null,
-  }))
+  const toEntry = (article: NonNullable<typeof lead>) => ({
+    id: article.id,
+    title: article.title,
+    summary: article.executiveSummary,
+    image: article.coverImageUrl,
+    category: sectorLabel(article.category),
+    date: article.publishedDate,
+    sample: article.tags.some(({ tag }) => tag.name === 'Editorial sample'),
+  })
 
   return (
-    <div className="relative min-h-screen bg-transparent">
-      <Suspense fallback={<div className="absolute inset-0 bg-[#0a1526]" />}>
-        <Scene />
-      </Suspense>
-
-      {/* Hero Section */}
-      <section className="relative h-screen flex items-center justify-center -mt-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center z-10 w-full relative">
-          <h1 className="text-5xl md:text-7xl font-sans font-bold tracking-tight text-white mb-6 drop-shadow-lg">
-            Putthipong <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#06b6d4] to-[#6366f1]">S.</span>
-          </h1>
-          <p className="mt-4 text-lg md:text-xl text-slate-300/90 max-w-3xl mx-auto font-light leading-relaxed font-serif italic tracking-wide drop-shadow-md">
-            An Economics student specializing in quantitative analysis and financial modeling, leveraging advanced data tools and consulting experience to turn complex economic insights into actionable business strategies.
-          </p>
-          <div className="mt-10 flex justify-center gap-4">
-            <Link href="/portfolio" className="px-8 py-3 bg-white/10 backdrop-blur-sm hover:bg-white/20 text-white font-medium transition-all border border-white/20 hover:border-white/40">
-              View Projects & Research
-            </Link>
-            <Link href="/contact" className="px-8 py-3 bg-transparent hover:bg-white/5 text-slate-300 font-medium transition-all border border-slate-500/30 hover:border-slate-400/50 hover:text-white">
-              Contact Me
-            </Link>
+    <>
+      <section className="front-hero" aria-labelledby="home-title">
+        <div className="front-hero-stage" style={portraitFocus}>
+          <div className="front-portrait">
+            <EditorialImage src={home.heroImage} alt={home.heroAlt} sizes="(max-width: 680px) 100vw, (max-width: 1000px) 68vw, 61vw" priority />
+          </div>
+          <div className="shell front-hero-content">
+            <div className="front-intro">
+              <h1 id="home-title" lang={editorialLanguage(home.heroTitle)}>{home.heroTitle}</h1>
+              <p className="front-deck" lang={editorialLanguage(home.heroIntro)}>{home.heroIntro}</p>
+              <Link href={home.heroLink} className="front-action">{home.heroButton}<ArrowRight size={16} aria-hidden="true" /></Link>
+            </div>
           </div>
         </div>
+        <div className="front-home-meta"><div className="shell">
+          <span>Based in Bangkok, Thailand</span>
+          <nav aria-label="Profile links"><a href={linkedIn}>LinkedIn</a><a href="https://github.com/bballputthipong">GitHub</a><a href={email}>Email</a></nav>
+        </div></div>
       </section>
 
-      {/* What I Do — New Section */}
-      <section className="relative z-10 bg-[#0a1526] border-t border-white/10 py-24">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h2 className="text-3xl font-serif font-bold text-white mb-4">What I Do</h2>
-          <p className="text-slate-400 mb-12 max-w-2xl">Combining economics, data science, and strategic consulting to deliver actionable insights.</p>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {[
-              { icon: TrendingUp, title: 'Financial Analysis', desc: 'Equity research, valuation modeling, and market analysis using quantitative frameworks.', color: '#06b6d4' },
-              { icon: Briefcase, title: 'Strategy Consulting', desc: 'Business strategy, market entry, and organizational transformation for leading firms.', color: '#6366f1' },
-              { icon: Code2, title: 'Data & AI', desc: 'Python, NLP, and machine learning applied to financial data and textual analysis.', color: '#8b5cf6' },
-              { icon: BookOpen, title: 'Economic Research', desc: 'Macroeconomic modeling, DSGE, and public finance policy analysis.', color: '#14b8a6' },
-            ].map((item) => {
-              const Icon = item.icon
-              return (
-                <div key={item.title} className="bg-white/[0.03] border border-white/[0.08] p-8 hover:bg-white/[0.06] hover:border-white/[0.15] transition-all group">
-                  <div className="w-12 h-12 flex items-center justify-center mb-6" style={{ background: `${item.color}15` }}>
-                    <Icon size={24} style={{ color: item.color }} />
-                  </div>
-                  <h3 className="text-lg font-bold text-white mb-3 group-hover:text-[#06b6d4] transition-colors">{item.title}</h3>
-                  <p className="text-slate-400 text-sm leading-relaxed">{item.desc}</p>
-                </div>
-              )
-            })}
+      <section id="about" className="shell landing-section" aria-labelledby="home-about">
+        <SectionHeader title={home.aboutTitle} id="home-about" />
+        <p className="landing-section-deck">{home.aboutIntro}</p>
+        <Link href="/about#experience-heading" className="landing-link">View full experience</Link>
+        <CareerJourney slides={journey} />
+      </section>
+
+      <section id="insights" className="front-insights" aria-labelledby="home-insights">
+        <div className="shell landing-section">
+          <SectionHeader label="Insights & perspectives" title={home.insightsTitle} id="home-insights" href="/insights" link="All insights" />
+          {lead ? <div className="editorial-spread">
+            <EditorialEntryLink story={toEntry(lead)} variant="lead" />
+            <div className="editorial-briefs">
+              {secondary.slice(0, 3).map((article) => <EditorialEntryLink key={article.id} story={toEntry(article)} variant="brief" />)}
+            </div>
+          </div> : <p className="empty-note">New writing will appear here.</p>}
+        </div>
+      </section>
+
+      <section id="work" className="shell landing-section" aria-labelledby="home-work">
+        <SectionHeader label="Projects & research" title={home.projectsTitle} id="home-work" href="/portfolio" link="All projects" />
+        {projectLead ? <>
+          <article className="front-project-feature">
+            <div className="front-project-art"><EditorialImage src={projectLead.coverImageUrl || projectArtwork(projectLead.id) || "/editorial/strategy-graphic.webp"} alt="" sizes="(max-width: 760px) 100vw, 55vw" /></div>
+            <div className="front-project-copy">
+              <p className="kicker">{projectCategoryLabel(projectLead.id, projectLead.category)}</p>
+              <h3>{projectLead.projectName}</h3>
+              <p>{projectLead.summary || projectLead.problemStatement}</p>
+              <Link href={`/portfolio/${projectLead.id}`} className="front-action">Explore project</Link>
+            </div>
+          </article>
+          <div className="front-project-list">
+            {projectList.slice(0, 3).map((project) => <article key={project.id}>
+              <p className="kicker">{projectCategoryLabel(project.id, project.category)}</p>
+              <h3><Link href={`/portfolio/${project.id}`}>{project.projectName}</Link></h3>
+              <p>{project.summary || project.problemStatement}</p>
+            </article>)}
           </div>
+        </> : <p className="empty-note">Projects will appear here.</p>}
+      </section>
+
+      <section className="front-focus" aria-labelledby="home-focus">
+        <div className="shell landing-section front-focus-grid">
+          <div><p className="kicker">What I do</p><h2 className="landing-title" id="home-focus">Different perspectives.<br />Connected thinking.</h2></div>
+          <div className="front-focus-list">{focus.map(({ title, detail, href }) => <article key={title}>
+            <h3><Link href={href}>{title}</Link></h3><p>{detail}</p>
+          </article>)}</div>
         </div>
       </section>
 
-      {/* Carousel Sections */}
-      <section className="bg-white py-24 relative z-10 border-t border-slate-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-20">
-          <HomeCarousel title="Latest Articles" viewAllHref="/insights" items={articleItems} />
-          <HomeCarousel title="Projects & Research" viewAllHref="/portfolio" items={projectItems} />
+      <section id="life" className="shell landing-section" aria-labelledby="home-life">
+        <SectionHeader label="Personal life" title="There’s more to life than work" id="home-life" href="/life" link="Explore personal life" />
+        <p className="landing-section-deck">{home.lifePageIntro}</p>
+        <div className="front-life">{homeLifeCards.map(({ name, detail, imageKey }, index) => <Link href={`/life?category=${encodeURIComponent(name)}`} prefetch={false}
+          key={name} className="front-life-card" data-image={imageKey}>
+          <div className="front-life-image"><EditorialImage src={home[imageKey]} alt=""
+            sizes={index === 0 ? '(max-width: 760px) 94vw, (max-width: 1440px) 50vw, 690px' : '(max-width: 760px) 38vw, (max-width: 1440px) 22vw, 270px'} /></div>
+          <div className="front-life-copy"><h3>{name} <ArrowUpRight size={16} aria-hidden="true" /></h3><p>{detail}</p></div>
+        </Link>)}</div>
+      </section>
+
+      <section id="contact" className="front-contact" aria-labelledby="home-contact">
+        <div className="shell landing-section">
+          <div><p className="kicker">Get in touch</p><h2 className="landing-title" id="home-contact">{home.contactPageTitle}</h2><p className="landing-section-deck">{home.contactPageIntro}</p></div>
+          <Link href="/contact" className="button button-dark">Contact me</Link>
         </div>
       </section>
-    </div>
+    </>
   )
 }

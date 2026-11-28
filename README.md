@@ -1,36 +1,71 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Putthipong S. portfolio
 
-## Getting Started
+The site uses Next.js, Prisma and PostgreSQL. The editorial CMS is at `/admin`.
+It manages home feature content, page headings, articles, projects, Life entries,
+career information, achievements and the résumé.
 
-First, run the development server:
+## Local preview
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+The current workstation preview uses a read-only copy of the public Supabase
+content in a separate `portfolio_editorial` database. CMS saves go to this local
+copy. Use the following steps if you want a separate mock-data preview.
+
+Use a separate PostgreSQL database named `portfolio_preview` on `127.0.0.1`.
+Set `DATABASE_URL` and `DIRECT_URL` to that database in `.env.local`. Set
+`LOCAL_PREVIEW=1`, `ADMIN_USERNAME`, `ADMIN_PASSWORD` and a random
+`ADMIN_SESSION_SECRET`. This mode saves uploads locally and simulates contact
+submissions.
+
+```sh
+npm ci
+node --env-file=.env.local node_modules/prisma/build/index.js db push --skip-generate
+node --env-file=.env.local scripts/seed-editorial-preview.cjs
+npm run dev -- --hostname 127.0.0.1
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+The seed only accepts the local preview database. To evaluate Tiempos Headline,
+place its test webfont at `public/fonts/local-tiempos.woff2`. This file is ignored
+by Git. Use a licensed webfont for production, or the bundled Source Serif fallback.
+English body copy uses Arial Nova Light when installed and Arial otherwise.
+Thai typography uses the bundled Sarabun and IBM Plex Sans Thai fonts.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+For production, configure PostgreSQL, the admin environment values and the
+existing Vercel Blob and Gmail integrations. Leave `LOCAL_PREVIEW` unset.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### Projects & Research CMS
 
-## Learn More
+For an existing PostgreSQL deployment, apply `prisma/postgres/portfolio-cms.sql`
+before deploying this version. The SQL adds the editor fields and keeps existing
+projects published. This repository's older migration history targets SQLite.
+For a local PostgreSQL preview, the `db push` command above creates these fields.
 
-To learn more about Next.js, take a look at the following resources:
+### Life visual journal
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Apply `prisma/postgres/life-journal.sql` before deploying this change to an existing
+PostgreSQL database. The changes are additive. The media endpoint keeps new
+composer uploads private until a public post references them. Image uploads are
+metadata-free, full-frame WebP files. For video use MP4 or WebM plus a poster
+image. Existing legacy media keeps its original storage behavior.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+With the local preview database and source folder available, run:
 
-## Deploy on Vercel
+```sh
+node --env-file=.env.local scripts/seed-life-journal.cjs "/path/to/life-media"
+node --env-file=.env.local scripts/seed-life-journal.cjs --cleanup
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+The first command adds only missing demo posts and writes optimized files and a
+manifest into the Git-ignored `public/life-demo/`. The second removes only the
+30 known demo records. Restart or refresh the preview cache after running either.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+### Homepage career journey
+
+Apply `prisma/postgres/career-journey.sql` before deploying the homepage and
+About CMS updates to an existing PostgreSQL database. Career dates and summaries
+come from existing About entries. The optional fields only control artwork and crop.
+
+### Article covers and project workflows
+
+Apply `prisma/postgres/article-cover-layout.sql` and
+`prisma/postgres/portfolio-methodology-workflow.sql` to an existing PostgreSQL
+database before deploying the article cover and workflow editors.

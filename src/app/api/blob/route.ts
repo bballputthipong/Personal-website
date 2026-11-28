@@ -16,12 +16,16 @@ export async function GET(request: NextRequest) {
         return NextResponse.json({ error: 'Missing url parameter' }, { status: 400 })
     }
 
-    // Only allow our own Vercel Blob domain
-    if (!blobUrl.includes('blob.vercel-storage.com')) {
+    const url = URL.canParse(blobUrl) ? new URL(blobUrl) : null
+    if (!url || url.protocol !== 'https:' || url.username || url.password || url.port || !/^[a-z0-9-]+\.private\.blob\.vercel-storage\.com$/i.test(url.hostname)) {
         return NextResponse.json({ error: 'Invalid blob URL' }, { status: 403 })
     }
 
     try {
+        // Journal media has its own publication check.
+        if (decodeURIComponent(url.pathname).startsWith('/life-journal/')) {
+            return new NextResponse(null, { status: 404 })
+        }
         // head() fetches metadata using the token from env — this authenticates the request
         const metadata = await head(blobUrl)
 
@@ -29,6 +33,7 @@ export async function GET(request: NextRequest) {
         const token = process.env.BLOB_READ_WRITE_TOKEN
         const response = await fetch(blobUrl, {
             headers: token ? { Authorization: `Bearer ${token}` } : {},
+            redirect: 'error',
         })
 
         if (!response.ok) {
@@ -36,9 +41,7 @@ export async function GET(request: NextRequest) {
         }
 
         const contentType = metadata.contentType || 'application/octet-stream'
-        const data = await response.arrayBuffer()
-
-        return new NextResponse(data, {
+        return new NextResponse(response.body, {
             status: 200,
             headers: {
                 'Content-Type': contentType,
@@ -46,6 +49,7 @@ export async function GET(request: NextRequest) {
                     ? `inline; filename="${metadata.pathname?.split('/').pop() || 'file.pdf'}"`
                     : 'inline',
                 'Cache-Control': 'private, max-age=3600',
+                'X-Content-Type-Options': 'nosniff',
             },
         })
     } catch (error: any) {

@@ -1,34 +1,24 @@
-import prisma from '@/lib/prisma'
-import { User } from 'lucide-react'
+import Link from 'next/link'
+import { ExternalLink } from 'lucide-react'
+import { getCachedAboutProfile, getCachedAchievements, getCachedCareerEntries, getCachedHome } from '@/lib/dataCache'
 import AdminAboutClient from './AdminAboutClient'
 
 export const dynamic = 'force-dynamic'
 
-
 export default async function AdminAboutPage() {
-    const careerEntries = await prisma.careerEntry.findMany({
-        orderBy: { sortOrder: 'asc' }
-    })
-    const achievements = await prisma.achievement.findMany({
-        orderBy: { sortOrder: 'asc' }
-    })
-    const resumeSetting = await prisma.globalSetting.findUnique({ where: { key: 'resume_url' } })
-    const bioSetting = await prisma.globalSetting.findUnique({ where: { key: 'about_bio' } })
-    const initialResumeUrl = resumeSetting?.value || '/Putthipong_Sakunyangyuncharoen_Resume.pdf'
-    const initialBio = bioSetting?.value || ""
+  const [career, achievements, profile, home] = await Promise.all([
+    getCachedCareerEntries(), getCachedAchievements(), getCachedAboutProfile(), getCachedHome(),
+  ])
 
-    return (
-        <div>
-            <div className="flex items-center gap-3 mb-8 pb-4 border-b border-slate-200">
-                <User className="text-[#00508F]" size={28} />
-                <h1 className="text-3xl font-serif text-[#0a1526]">Manage About Page</h1>
-            </div>
-            <AdminAboutClient
-                initialCareerEntries={JSON.parse(JSON.stringify(careerEntries))}
-                initialAchievements={JSON.parse(JSON.stringify(achievements))}
-                initialResumeUrl={initialResumeUrl}
-                initialBio={initialBio}
-            />
-        </div>
-    )
+  return (
+    <div>
+      <header className="cms-page-heading">
+        <div><h1>About</h1><p>Edit the profile, career history and achievements on your About page.</p></div>
+        <Link href="/about" className="button cms-secondary" target="_blank" rel="noreferrer">
+          View About page <ExternalLink size={16} aria-hidden="true" />
+        </Link>
+      </header>
+      <AdminAboutClient career={career} achievements={achievements} profile={{ ...profile, intro: home.aboutPageIntro }} />
+    </div>
+  )
 }

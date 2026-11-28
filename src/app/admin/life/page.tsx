@@ -1,59 +1,48 @@
-import { Trash2 } from 'lucide-react'
-import AdminLifeForm from "./AdminLifeForm";
+import Link from 'next/link'
+import { notFound, redirect } from 'next/navigation'
 import prisma from '@/lib/prisma'
-;
-import { deleteLife } from '@/app/actions/life';
+import { requireAdmin } from '@/lib/admin-session'
+import { deleteLife } from '@/app/actions/life'
+import { toLifePost } from '@/lib/life-journal'
+import { LifeTile } from '@/components/life/LifeCard'
+import AdminLifeForm from './AdminLifeForm'
 
-export const dynamic = 'force-dynamic';
+export const dynamic = 'force-dynamic'
 
-
-export default async function AdminLifePage() {
-    const entries = await prisma.life.findMany({
-        orderBy: { createdAt: 'desc' }
-    })
-
-    const lifeCategoryNames = ['The Bookshelf', 'The Physical', 'The Studio', 'The Culture']
-    const allCategories = await prisma.category.findMany({
-        where: { name: { in: lifeCategoryNames } },
-        orderBy: { name: 'asc' }
-    })
-
-    return (
-        <div>
-            <h1 className="text-3xl font-serif text-[#051c2c] mb-8">Manage Personal Life</h1>
-
-            <div className="flex flex-col gap-12">
-                {/* Full-width editor form matching Articles page layout */}
-                <div className="w-full bg-white p-6 border border-slate-200 shadow-sm">
-                    <h2 className="text-xl font-bold text-[#051c2c] mb-6">New Entry</h2>
-                    <AdminLifeForm allCategories={allCategories} />
-                </div>
-
-                {/* Recent Logs — below editor */}
-                <div className="w-full space-y-4">
-                    <h2 className="text-xl font-bold text-[#051c2c] mb-6 border-t border-slate-200 pt-8">Recent Logs</h2>
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                        {entries.map((entry: any) => (
-                            <div key={entry.id} className="bg-white p-4 border border-slate-200 flex flex-col justify-between items-start group relative hover:border-[#051c2c] hover:shadow-md transition-all">
-                                <div className="mb-4">
-                                    <span className="text-xs text-[#00508F] font-bold uppercase tracking-wider">{entry.postType || 'LIFE'}</span>
-                                    <h3 className="text-lg font-medium text-[#051c2c] line-clamp-2 mt-1 mb-2">{entry.title}</h3>
-                                    <p className="text-sm text-slate-500 line-clamp-3">{entry.executiveSummary || entry.content.substring(0, 100).replace(/<[^>]*>?/gm, '')}...</p>
-                                </div>
-                                <form action={async () => {
-                                    'use server'
-                                    await deleteLife(entry.id)
-                                }} className="absolute top-4 right-4">
-                                    <button type="submit" title="Delete Entry" className="bg-white/80 backdrop-blur text-slate-400 hover:text-red-500 hover:bg-red-50 p-2 opacity-0 group-hover:opacity-100 transition-all border border-slate-200 group-hover:border-red-200">
-                                        <Trash2 size={16} />
-                                    </button>
-                                </form>
-                            </div>
-                        ))}
-                    </div>
-                    {entries.length === 0 && <p className="text-slate-500">No logs added yet.</p>}
-                </div>
-            </div>
-        </div>
-    )
+export default async function AdminLifePage({ searchParams }: { searchParams: Promise<{ edit?: string; new?: string; q?: string; status?: string }> }) {
+  await requireAdmin()
+  const [params, records] = await Promise.all([searchParams, prisma.life.findMany({ include: { categories: { include: { category: true } } }, orderBy: { updatedAt: 'desc' } })])
+  const editing = records.find(({ id }) => id === params.edit)
+  if (params.edit && !editing) notFound()
+  const query = typeof params.q === 'string' ? params.q.trim().toLowerCase() : ''
+  const posts = records.map((record) => ({ ...toLifePost(record), published: record.published }))
+    .filter((post) => (!query || [post.caption, post.textBody, post.category].some((text) => text.toLowerCase().includes(query))) &&
+      (params.status === 'draft' ? !post.published : params.status === 'published' ? post.published : true))
+  const editingPost = editing ? toLifePost(editing) : undefined
+  return <div className="project-cms">
+    <div className="section-heading"><h1>{editing ? 'Edit Life post' : params.new ? 'New Life post' : 'Life journal'}</h1>
+      {editing || params.new ? <Link href="/admin/life" className="text-link">Back to posts</Link> : <Link href="/admin/life?new=1" className="button button-dark">New post</Link>}
+    </div>
+    {(editing || params.new) ? <>
+      <AdminLifeForm initial={editingPost ? { type: editingPost.type, category: editingPost.category, ratio: editingPost.ratio, caption: editingPost.caption,
+        detail: editingPost.detail || (editingPost.legacyContent && editingPost.type === 'IMAGE' ? editingPost.textBody : ''), textBody: editingPost.textBody,
+        media: editingPost.media, coverId: editingPost.coverId, poster: editingPost.poster, x: editingPost.x, y: editingPost.y } : undefined} id={editing?.id} published={editing?.published} key={editing?.id || 'new'} />
+      {editing && <details className="project-cms-delete"><summary>Delete post</summary><p>This permanently removes the post.</p><form action={async () => {
+        'use server'
+        await deleteLife(editing.id)
+        redirect('/admin/life')
+      }}><button className="button project-cms-secondary">Confirm permanent deletion</button></form></details>}
+    </> : <>
+      <form className="filter-bar" action="/admin/life">
+        <label className="filter-search">Search posts<input name="q" type="search" defaultValue={query} /></label>
+        <label>Status<select name="status" defaultValue={params.status || ''}><option value="">All statuses</option><option value="published">Published</option><option value="draft">Drafts</option></select></label>
+        <button className="button button-dark">Filter</button>
+      </form>
+      {posts.length ? <div className="project-cms-list life-admin-list">{posts.map((post) => <article key={post.id}>
+        <div className="life-admin-thumb"><LifeTile post={post} /></div>
+        <div><p className="kicker">{post.type} · {post.category} · {post.published ? 'Published' : 'Draft'}</p><p className="life-caption">{post.caption || post.textBody || 'Untitled post'}</p><time dateTime={post.date}>{post.date.slice(0,10)}</time></div>
+        <Link href={`/admin/life?edit=${post.id}`} className="text-link">Edit</Link>
+      </article>)}</div> : <p className="empty-note">No matching posts.</p>}
+    </>}
+  </div>
 }

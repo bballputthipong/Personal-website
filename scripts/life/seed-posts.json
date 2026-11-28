@@ -1,0 +1,255 @@
+[
+  {
+    "id": "LIFE-01",
+    "category": "The Culture",
+    "ratio": "9:16",
+    "caption": "Finding inspiration in the quiet corners of a city.",
+    "detail": "",
+    "textBody": "A collection of small details: textures, light, and the rhythm of everyday spaces."
+  },
+  {
+    "id": "LIFE-02",
+    "category": "The Bookshelf",
+    "ratio": "1:1",
+    "caption": "A book cover worth looking at closely.",
+    "detail": "A sample bookshelf note on how a quiet cover sets expectations before the first page.",
+    "assets": [
+      4
+    ]
+  },
+  {
+    "id": "LIFE-03",
+    "category": "The Studio",
+    "ratio": "16:9",
+    "caption": "Experiments in motion.",
+    "detail": "",
+    "textBody": "A short study in movement, rhythm, and visual composition."
+  },
+  {
+    "id": "LIFE-04",
+    "category": "The Physical",
+    "ratio": "3:4",
+    "caption": "Different ways to make time for movement.",
+    "detail": "Two reference images show group exercise in outdoor spaces.",
+    "assets": [
+      2,
+      3
+    ]
+  },
+  {
+    "id": "LIFE-05",
+    "category": "The Culture",
+    "ratio": "4:3",
+    "caption": "An afternoon looking a little closer.",
+    "detail": "",
+    "textBody": "A few visual observations from spaces that invite curiosity."
+  },
+  {
+    "id": "LIFE-06",
+    "category": "The Studio",
+    "ratio": "1:1",
+    "caption": "Color and silhouette in a group composition.",
+    "detail": "A visual reference for a palette study. The figures are framed by a warm red background.",
+    "assets": [
+      0
+    ]
+  },
+  {
+    "id": "LIFE-07",
+    "category": "The Bookshelf",
+    "ratio": "3:4",
+    "caption": "Notes to myself.",
+    "detail": "",
+    "textBody": "Stay curious. Read widely. Change your mind when the evidence changes."
+  },
+  {
+    "id": "LIFE-08",
+    "category": "The Culture",
+    "ratio": "16:9",
+    "caption": "A moment to slow down.",
+    "detail": "",
+    "textBody": "Light, materials, and small details that make ordinary spaces feel special."
+  },
+  {
+    "id": "LIFE-09",
+    "category": "The Studio",
+    "ratio": "3:4",
+    "caption": "Thinking through architecture.",
+    "detail": "",
+    "textBody": "A visual study of proportion, materials, and the relationship between form and function."
+  },
+  {
+    "id": "LIFE-10",
+    "category": "The Physical",
+    "ratio": "9:16",
+    "caption": "A little better, a little stronger.",
+    "detail": "",
+    "textBody": "A brief movement study, focused on rhythm and consistency."
+  },
+  {
+    "id": "LIFE-11",
+    "category": "The Culture",
+    "ratio": "3:4",
+    "caption": "The texture of a busy room.",
+    "detail": "An editorial reference for the way people and lighting shape the atmosphere of an indoor gathering.",
+    "assets": [
+      1
+    ]
+  },
+  {
+    "id": "LIFE-12",
+    "category": "The Bookshelf",
+    "ratio": "4:3",
+    "caption": "Ideas to revisit.",
+    "detail": "",
+    "textBody": "A collection of passages and ideas worth returning to."
+  },
+  {
+    "id": "LIFE-13",
+    "category": "The Studio",
+    "ratio": "16:9",
+    "caption": "From a thought to a visual direction.",
+    "detail": "",
+    "textBody": "References that explore how composition can communicate an idea without saying too much."
+  },
+  {
+    "id": "LIFE-14",
+    "category": "The Physical",
+    "ratio": "1:1",
+    "caption": "The small rituals before movement.",
+    "detail": "",
+    "textBody": "Preparation is part of the process; the simple details help establish a routine."
+  },
+  {
+    "id": "LIFE-15",
+    "category": "The Culture",
+    "ratio": "4:3",
+    "caption": "A few seconds of everyday life.",
+    "detail": "",
+    "textBody": "A brief visual observation of movement and atmosphere."
+  },
+  {
+    "id": "LIFE-16",
+    "category": "The Studio",
+    "ratio": "9:16",
+    "caption": "An exercise in looking up.",
+    "detail": "",
+    "textBody": "Exploring scale and perspective through vertical compositions."
+  },
+  {
+    "id": "LIFE-17",
+    "category": "The Bookshelf",
+    "ratio": "9:16",
+    "caption": "On the reading list.",
+    "detail": "",
+    "textBody": "A selection of ideas to explore, revisit, and connect."
+  },
+  {
+    "id": "LIFE-18",
+    "category": "The Culture",
+    "ratio": "1:1",
+    "caption": "A thought worth keeping.",
+    "detail": "",
+    "textBody": "Make time for the things that make you notice the world again."
+  },
+  {
+    "id": "LIFE-19",
+    "category": "The Physical",
+    "ratio": "4:3",
+    "caption": "A study in movement and recovery.",
+    "detail": "An outdoor group stretch, used here as a visual journal reference.",
+    "assets": [
+      3
+    ]
+  },
+  {
+    "id": "LIFE-20",
+    "category": "The Studio",
+    "ratio": "16:9",
+    "caption": "Visual thinking in motion.",
+    "detail": "",
+    "textBody": "A short exploration of timing, transitions, and the relationship between visual elements."
+  },
+  {
+    "id": "LIFE-21",
+    "category": "The Culture",
+    "ratio": "1:1",
+    "caption": "Little things, thoughtfully made.",
+    "detail": "",
+    "textBody": "A collection of everyday details that invite a second look."
+  },
+  {
+    "id": "LIFE-22",
+    "category": "The Bookshelf",
+    "ratio": "16:9",
+    "caption": "A quiet space for ideas.",
+    "detail": "",
+    "textBody": "A place to slow down and spend time with something worth reading."
+  },
+  {
+    "id": "LIFE-23",
+    "category": "The Physical",
+    "ratio": "9:16",
+    "caption": "On consistency.",
+    "detail": "",
+    "textBody": "Progress is rarely a straight line. Keep showing up, make room for recovery, and trust the process."
+  },
+  {
+    "id": "LIFE-24",
+    "category": "The Studio",
+    "ratio": "4:3",
+    "caption": "Inside the creative process.",
+    "detail": "",
+    "textBody": "A collection of references that explore contrast, rhythm, and the details behind a visual direction."
+  },
+  {
+    "id": "LIFE-25",
+    "category": "The Culture",
+    "ratio": "16:9",
+    "caption": "A collection of moments.",
+    "detail": "",
+    "textBody": "Different views of everyday surroundings, brought together through light, texture, and composition."
+  },
+  {
+    "id": "LIFE-26",
+    "category": "The Bookshelf",
+    "ratio": "4:3",
+    "caption": "Less noise. More meaning.",
+    "detail": "",
+    "textBody": "The value of reading is not how much you finish, but how much changes the way you think."
+  },
+  {
+    "id": "LIFE-27",
+    "category": "The Studio",
+    "ratio": "1:1",
+    "caption": "An experiment in visual language.",
+    "detail": "",
+    "textBody": "A study of simple elements, strong hierarchy, and deliberate use of color."
+  },
+  {
+    "id": "LIFE-28",
+    "category": "The Physical",
+    "ratio": "3:4",
+    "caption": "Movement as a daily practice.",
+    "detail": "",
+    "textBody": "A visual reminder to make room for strength, movement, and recovery."
+  },
+  {
+    "id": "LIFE-29",
+    "category": "The Culture",
+    "ratio": "9:16",
+    "caption": "A gathering seen after dark.",
+    "detail": "A reference image for low light, silhouettes and the use of space.",
+    "assets": [
+      5
+    ]
+  },
+  {
+    "id": "LIFE-30",
+    "category": "The Bookshelf",
+    "ratio": "3:4",
+    "caption": "What stays after the last page.",
+    "detail": "",
+    "textBody": "A reflection on the ideas that continue to shape how we see things."
+  }
+]

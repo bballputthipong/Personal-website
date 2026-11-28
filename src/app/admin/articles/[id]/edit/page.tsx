@@ -2,7 +2,6 @@ import prisma from '@/lib/prisma'
 import AdminArticleForm from '../../AdminArticleForm'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
-import { ArrowLeft } from 'lucide-react'
 
 export const dynamic = 'force-dynamic';
 
@@ -11,7 +10,7 @@ export default async function EditArticlePage({ params }: { params: Promise<{ id
     const article = await prisma.article.findUnique({
         where: { id },
         include: {
-            categories: true,
+            categories: { include: { category: true } },
             sections: true,
             tags: { include: { tag: true } }
         }
@@ -19,18 +18,13 @@ export default async function EditArticlePage({ params }: { params: Promise<{ id
 
     if (!article) return notFound()
 
-    return (
-        <div>
-            <div className="flex items-center gap-4 mb-8">
-                <Link href="/admin/articles" className="text-slate-500 hover:text-[#051c2c] transition-colors">
-                    <ArrowLeft size={24} />
-                </Link>
-                <h1 className="text-3xl font-serif text-[#051c2c]">Edit Insight</h1>
-            </div>
+    const categories = [...article.categories].sort((a, b) => Number(b.category.name === article.category) - Number(a.category.name === article.category))
 
-            <div className="w-full bg-white p-6 border border-slate-200 shadow-sm">
-                <AdminArticleForm initialData={article} />
-            </div>
-        </div>
-    )
+    return <div>
+        <header className="cms-page-heading">
+            <div><Link href="/admin/articles" className="text-link">All articles</Link><h1>Edit article</h1><p>{article.title}</p></div>
+            <Link href={'/insights/' + id} className="button cms-secondary" target="_blank" rel="noreferrer">View published article</Link>
+        </header>
+        <AdminArticleForm initialData={{ ...article, categories }} />
+    </div>
 }

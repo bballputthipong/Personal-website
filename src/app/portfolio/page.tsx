@@ -1,78 +1,92 @@
-import { FileDown, ChevronRight } from 'lucide-react'
-import { getCachedPortfolioProjects } from '@/lib/dataCache'
+import Link from 'next/link'
+import { PageHeading } from '@/components/editorial/Editorial'
+import ProjectVisual from '@/components/editorial/ProjectVisual'
+import { goldProjectId } from '@/lib/project-presentation'
+import { getCachedHome, getCachedPortfolioProjects } from '@/lib/dataCache'
+import { prioritizeProjects, projectCategoryLabel } from '@/lib/project-presentation'
+import { homeDefaults } from '@/lib/home-content'
+import LegacyProjectLink from './LegacyProjectLink'
 
-export const revalidate = 60;
+export const metadata = { title: 'Projects & Research' }
+export const revalidate = 60
+type Filters = { q?: string; category?: string; sort?: string; page?: string }
+const pageSize = 4
 
-export default async function PortfolioPage() {
-    // Use cached query with max speed fallback
-    const projects = await getCachedPortfolioProjects().catch(() => [])
-    const safeProjects = projects || []
+export default async function PortfolioPage({ searchParams }: { searchParams: Promise<Filters> }) {
+  const [projects, copy, filters] = await Promise.all([
+    getCachedPortfolioProjects().catch(() => []), getCachedHome().catch(() => homeDefaults), searchParams,
+  ])
+  const q = typeof filters.q === 'string' ? filters.q.trim().slice(0, 200) : ''
+  const category = typeof filters.category === 'string' ? filters.category : ''
+  const oldest = filters.sort === 'oldest'
+  const categories = [...new Set(projects.map((project) => project.category))].sort()
+  const terms = q.toLowerCase().split(/\s+/).filter(Boolean)
+  const results = projects.filter((project) => {
+    const text = [project.projectName, project.category, project.summary, project.problemStatement, project.methodology, project.keyResults].join(' ').toLowerCase()
+    return (!category || project.category === category) && terms.every((term) => text.includes(term))
+  }).sort((a,b) => (new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()) * (oldest ? -1 : 1) || a.id.localeCompare(b.id))
+  const total = Math.max(1, Math.ceil(results.length / pageSize))
+  const requested = typeof filters.page === 'string' ? Number.parseInt(filters.page, 10) : 1
+  const page = Math.max(1, Math.min(total, requested || 1))
+  const visible = results.slice((page - 1) * pageSize, page * pageSize)
+  const curated = prioritizeProjects(projects)
+  const feature = curated.find(({ featured }) => featured) ?? projects.find(({ id }) => id === goldProjectId) ?? curated[0]
+  const supporting = curated.filter(({ id }) => id !== feature?.id && !id.startsWith('preview-')).slice(0, 2)
 
-    return (
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-            <div className="mb-16">
-                <h1 className="text-4xl font-serif font-bold text-[#051c2c] mb-4">Projects & Research</h1>
-                <p className="text-xl text-slate-600 font-light max-w-3xl">
-                    A showcase of consulting engagements, financial models, and strategic implementations.
-                </p>
-            </div>
+  function directoryHref(topic: string, index = 1) {
+    const params = new URLSearchParams()
+    if (q) params.set('q', q)
+    if (topic) params.set('category', topic)
+    if (oldest) params.set('sort', 'oldest')
+    if (index > 1) params.set('page', String(index))
+    return `/portfolio${params.size ? `?${params}` : ''}#project-directory`
+  }
 
-            <div className="space-y-16">
-                {safeProjects.map((project: any, index: number) => (
-                    <article key={project.id} className="relative group">
-                        {/* Connecting Line for Timeline feel */}
-                        {index !== safeProjects.length - 1 && (
-                            <div className="absolute left-[2.5rem] top-24 bottom-[-4rem] w-px bg-slate-200 hidden md:block" />
-                        )}
-
-                        <div className="flex flex-col md:flex-row gap-8 items-start">
-                            {/* Marker */}
-                            <div className="hidden md:flex flex-shrink-0 w-20 h-20 bg-white border border-slate-300 items-center justify-center group-hover:border-[#051c2c] transition-colors shadow-sm z-10">
-                                <ChevronRight className="text-[#051c2c]" size={32} />
-                            </div>
-
-                            {/* Content Card */}
-                            <div className="flex-1 bg-white border border-slate-300 p-8 shadow-sm group-hover:border-[#051c2c] group-hover:shadow-md transition-all">
-                                <div className="flex flex-col lg:flex-row justify-between lg:items-center mb-6 gap-4">
-                                    <div>
-                                        <span className="inline-block px-3 py-1 bg-slate-50 text-[#00508F] text-xs font-semibold uppercase tracking-wider border border-slate-300 mb-3">
-                                            {project.category}
-                                        </span>
-                                        <h2 className="text-2xl font-serif font-bold text-[#051c2c]">{project.projectName}</h2>
-                                    </div>
-
-                                    {project.pdfAttachmentUrl && (
-                                        <a
-                                            href={project.pdfAttachmentUrl}
-                                            target="_blank"
-                                            rel="noopener noreferrer"
-                                            className="inline-flex items-center justify-center px-4 py-2 bg-white hover:bg-slate-50 text-[#00508F] border border-slate-300 hover:border-[#051c2c] text-sm font-medium transition-colors whitespace-nowrap"
-                                        >
-                                            <FileDown size={18} className="mr-2" />
-                                            Download Report
-                                        </a>
-                                    )}
-                                </div>
-
-                                <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-                                    <div className="md:col-span-1 border-l-2 border-slate-300 pl-4">
-                                        <h4 className="text-slate-500 text-xs font-bold uppercase tracking-widest mb-2">Context & Problem</h4>
-                                        <p className="text-slate-600 text-sm leading-relaxed">{project.problemStatement}</p>
-                                    </div>
-                                    <div className="md:col-span-1 border-l-2 border-slate-300 pl-4">
-                                        <h4 className="text-slate-500 text-xs font-bold uppercase tracking-widest mb-2">Methodology</h4>
-                                        <p className="text-slate-600 text-sm leading-relaxed">{project.methodology}</p>
-                                    </div>
-                                    <div className="md:col-span-1 border-l-2 border-[#051c2c] pl-4 bg-gradient-to-r from-slate-50 to-transparent py-2">
-                                        <h4 className="text-[#051c2c] text-xs font-bold uppercase tracking-widest mb-2">Impact & Results</h4>
-                                        <p className="text-slate-800 text-sm leading-relaxed font-medium">{project.keyResults}</p>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </article>
-                ))}
-            </div>
-        </div>
-    )
+  return <>
+    <LegacyProjectLink ids={projects.map(({ id }) => id)} />
+    <PageHeading label="Selected work" title={copy.portfolioPageTitle} summary={copy.portfolioPageIntro} />
+    {feature && <section className="shell project-section" aria-labelledby="featured-projects">
+      <div className="section-heading"><h2 id="featured-projects">Selected projects</h2></div>
+      <Link href={`/portfolio/${feature.id}`} className="project-feature">
+        <ProjectVisual id={feature.id} category={feature.category} coverImageUrl={feature.coverImageUrl} />
+        <div><p className="kicker">{feature.category}</p><h3>{feature.projectName}</h3><p>{feature.summary || feature.problemStatement}</p><span className="text-link">Explore project</span></div>
+      </Link>
+      {supporting.length > 0 && <div className="project-supporting">{supporting.map((project) =>
+        <Link key={project.id} href={`/portfolio/${project.id}`} className="project-tile">
+          <ProjectVisual id={project.id} category={project.category} coverImageUrl={project.coverImageUrl} />
+          <p className="kicker">{projectCategoryLabel(project.id, project.category)}</p><h3>{project.projectName}</h3>
+          <span className="text-link">View research</span>
+        </Link>)}</div>}
+    </section>}
+    <section id="project-directory" className="project-directory" aria-labelledby="directory-title">
+      <div className="shell project-section">
+        <div className="section-heading"><h2 id="directory-title">All projects & research</h2></div>
+        <nav className="project-categories" aria-label="Project categories">
+          <Link href={directoryHref('')} aria-current={!category ? 'page' : undefined}>All</Link>
+          {categories.map((topic) => <Link key={topic} href={directoryHref(topic)} aria-current={topic === category ? 'page' : undefined}>{topic}</Link>)}
+        </nav>
+        <form action="/portfolio#project-directory" className="filter-bar">
+          {category && <input type="hidden" name="category" value={category} />}
+          <label className="filter-search">Search projects<input type="search" name="q" defaultValue={q} placeholder="Titles, topics or keywords" /></label>
+          <label>Sort by<select name="sort" defaultValue={oldest ? 'oldest' : 'latest'}><option value="latest">Latest first</option><option value="oldest">Oldest first</option></select></label>
+          <button className="button button-dark">Apply</button>
+          {(category || q || oldest) && <Link href="/portfolio#project-directory" className="text-link">Clear filters</Link>}
+        </form>
+        <p className="archive-count">{results.length} {results.length === 1 ? 'project' : 'projects'}</p>
+        {visible.map((project) => <Link key={project.id} className="project-directory-row" href={`/portfolio/${project.id}`}>
+          <ProjectVisual id={project.id} category={project.category} coverImageUrl={project.coverImageUrl} />
+          <div><p className="kicker">{projectCategoryLabel(project.id, project.category)}</p><h3>{project.projectName}</h3><p className="project-excerpt">{project.summary || project.problemStatement}</p><span className="text-link">Explore project</span></div>
+        </Link>)}
+        {!visible.length && <p className="empty-note">No projects match these filters.</p>}
+        {total > 1 && <nav className="archive-pagination" aria-label="Project pages">
+          {page > 1 && <Link className="text-link" href={directoryHref(category, page - 1)}>Previous</Link>}
+          <span>Page {page} of {total}</span>
+          {page < total && <Link className="text-link" href={directoryHref(category, page + 1)}>Next</Link>}
+        </nav>}
+      </div>
+    </section>
+    <section className="project-collaboration"><div className="shell project-section">
+      <h2 className="landing-title">Interested in exploring an idea together?</h2><p>Open to conversations about research, business, product and technology.</p><Link className="front-action" href="/contact">Get in touch</Link>
+    </div></section>
+  </>
 }

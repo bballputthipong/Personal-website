@@ -1,21 +1,7 @@
 import { unstable_cache } from 'next/cache'
 import prisma from '@/lib/prisma'
-
-// ─── Articles ─────────────────────────────────────────────────────────────────
-export const getCachedArticles = unstable_cache(
-    async () => {
-        return prisma.article.findMany({
-            include: {
-                categories: { include: { category: true } },
-                sections:   { include: { section: true } },
-                tags:       { include: { tag: true } },
-            },
-            orderBy: { createdAt: 'desc' },
-        })
-    },
-    ['articles-list'],
-    { revalidate: 60, tags: ['articles'] }
-)
+import { homeSettingKey, readHomeContent } from '@/lib/home-content'
+import { aboutProfileDefaults, aboutProfileKeys } from '@/lib/about-profile'
 
 // ─── Taxonomy ─────────────────────────────────────────────────────────────────
 export const getCachedTaxonomy = unstable_cache(
@@ -28,70 +14,35 @@ export const getCachedTaxonomy = unstable_cache(
     { revalidate: 300, tags: ['taxonomy'] }
 )
 
-// ─── Life Entries ─────────────────────────────────────────────────────────────
-export const getCachedLifeEntries = unstable_cache(
-    async () => {
-        return prisma.life.findMany({
-            include: {
-                categories: { include: { category: true } },
-                tags:       { include: { tag: true } },
-            },
-            orderBy: { createdAt: 'desc' },
-        })
-    },
-    ['life-list'],
-    { revalidate: 60, tags: ['life'] }
-)
-
-// ─── Life Categories ──────────────────────────────────────────────────────────
-const LIFE_CATEGORY_NAMES = ['The Bookshelf', 'The Physical', 'The Studio', 'The Culture']
-
-export const getCachedLifeCategories = unstable_cache(
-    async () => {
-        return prisma.category.findMany({
-            where:   { name: { in: LIFE_CATEGORY_NAMES } },
-            orderBy: { name: 'asc' },
-        })
-    },
-    ['life-categories'],
-    { revalidate: 300, tags: ['taxonomy'] }
-)
-
 // ─── Career Entries ───────────────────────────────────────────────────────────
 export const getCachedCareerEntries = unstable_cache(
     async () => {
-        return prisma.careerEntry.findMany({ orderBy: { sortOrder: 'asc' } })
+        return prisma.careerEntry.findMany({ orderBy: [{ sortOrder: 'asc' }, { id: 'asc' }] })
     },
-    ['career-entries'],
+    ['about-career-ordered'],
     { revalidate: 300, tags: ['about'] }
 )
 
 // ─── Achievements ─────────────────────────────────────────────────────────────
 export const getCachedAchievements = unstable_cache(
     async () => {
-        return prisma.achievement.findMany({ orderBy: { sortOrder: 'asc' } })
+        return prisma.achievement.findMany({ orderBy: [{ sortOrder: 'asc' }, { year: { sort: 'desc', nulls: 'last' } }, { id: 'asc' }] })
     },
-    ['achievements'],
+    ['about-achievements-ordered'],
     { revalidate: 300, tags: ['about'] }
 )
 
-// ─── Resume URL ───────────────────────────────────────────────────────────────
-export const getCachedResumeUrl = unstable_cache(
+export const getCachedAboutProfile = unstable_cache(
     async () => {
-        const setting = await prisma.globalSetting.findUnique({ where: { key: 'resume_url' } })
-        return setting?.value || '/Putthipong_Sakunyangyuncharoen_Resume.pdf'
+        const rows = await prisma.globalSetting.findMany({ where: { key: { in: Object.values(aboutProfileKeys) } } })
+        const settings = new Map(rows.map(({ key, value }) => [key, value]))
+        return {
+            bio: settings.get(aboutProfileKeys.bio) ?? aboutProfileDefaults.bio,
+            portrait: settings.get(aboutProfileKeys.portrait) || aboutProfileDefaults.portrait,
+            resume: settings.get(aboutProfileKeys.resume) || aboutProfileDefaults.resume,
+        }
     },
-    ['resume-url'],
-    { revalidate: 300, tags: ['settings'] }
-)
-
-// ─── Bio Text ─────────────────────────────────────────────────────────────────
-export const getCachedBio = unstable_cache(
-    async () => {
-        const setting = await prisma.globalSetting.findUnique({ where: { key: 'about_bio' } })
-        return setting?.value || "I am an Economics professional from Chulalongkorn University with full-time experience as an Associate Consultant, specializing in business strategy, financial analysis, and organizational development. My expertise bridges financial modeling, equity research, and data-driven strategy. I am deeply passionate about leveraging data science—including the application of LLMs and textual analysis—to decode complex market narratives and drive actionable insights. Beyond my professional work, I am an avid runner and rock climber, always embracing discipline and the next big challenge."
-    },
-    ['about-bio'],
+    ['about-profile'],
     { revalidate: 300, tags: ['settings'] }
 )
 
@@ -99,10 +50,11 @@ export const getCachedBio = unstable_cache(
 export const getCachedPortfolioProjects = unstable_cache(
     async () => {
         return prisma.portfolio.findMany({
+            where: { published: true },
             orderBy: { createdAt: 'desc' },
         })
     },
-    ['portfolio-projects'],
+    ['portfolio-projects-public-v2'],
     { revalidate: 60, tags: ['portfolio'] }
 )
 
@@ -122,20 +74,6 @@ export const getCachedArticleById = (id: string) => unstable_cache(
     { revalidate: 60, tags: ['articles', `article-${id}`] }
 )()
 
-export const getCachedLifeById = (id: string) => unstable_cache(
-    async () => {
-        return prisma.life.findUnique({
-            where: { id },
-            include: {
-                categories: { include: { category: true } },
-                tags:       { include: { tag: true } },
-            }
-        })
-    },
-    [`life-${id}`],
-    { revalidate: 60, tags: ['life', `life-${id}`] }
-)()
-
 export const getCachedAboutDetail = (id: string) => unstable_cache(
     async () => {
         let entry: any = await prisma.careerEntry.findUnique({ where: { id } })
@@ -149,3 +87,31 @@ export const getCachedAboutDetail = (id: string) => unstable_cache(
     [`about-${id}`],
     { revalidate: 300, tags: ['about', `about-${id}`] }
 )()
+
+const articleIndexFields = {
+    id: true, title: true, category: true, executiveSummary: true, coverImageUrl: true, publishedDate: true,
+    categories: { select: { category: { select: { name: true } } } },
+    sections: { select: { section: { select: { name: true } } } },
+    tags: { select: { tag: { select: { name: true } } } },
+} as const
+
+export const getCachedArticleIndex = unstable_cache(
+    async (take?: number) => prisma.article.findMany({ select: articleIndexFields, take, orderBy: [{ publishedDate: 'desc' }, { id: 'asc' }] }),
+    ['article-index'],
+    { revalidate: 60, tags: ['articles'] }
+)
+
+export const getCachedArticlePreview = unstable_cache(
+    async (id: string) => prisma.article.findUnique({ where: { id }, select: articleIndexFields }),
+    ['article-preview'],
+    { revalidate: 60, tags: ['articles'] }
+)
+
+export const getCachedHome = unstable_cache(
+    async () => {
+        const setting = await prisma.globalSetting.findUnique({ where: { key: homeSettingKey }, select: { value: true } })
+        return readHomeContent(setting?.value)
+    },
+    ['editorial-home-v3'],
+    { revalidate: 60, tags: ['editorial-home'] }
+)

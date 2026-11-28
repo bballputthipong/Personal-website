@@ -1,10 +1,17 @@
 'use server'
 
 import prisma from '@/lib/prisma'
-import { revalidatePath } from 'next/cache'
+import { revalidatePath, updateTag } from 'next/cache'
+import { requireAdmin } from '@/lib/admin-session'
+
+function pdfCoverLayout(data: FormData) {
+    const layout = data.get('pdfCoverLayout')
+    return layout === 'portrait' || layout === 'landscape' ? layout : null
+}
 
 
 export async function createArticle(formData: FormData) {
+    await requireAdmin()
     const title = formData.get('title') as string
     const category = formData.get('category') as string
     const executiveSummary = formData.get('executiveSummary') as string
@@ -47,6 +54,7 @@ export async function createArticle(formData: FormData) {
             pdfUrl,
             pdfTitle,
             pdfCoverImageUrl,
+            pdfCoverLayout: pdfCoverLayout(formData),
             pdfLinkText,
             pdfLabel,
             categories: {
@@ -61,22 +69,28 @@ export async function createArticle(formData: FormData) {
         }
     })
 
+    updateTag('articles')
+    updateTag('taxonomy')
     revalidatePath('/admin/articles')
     revalidatePath('/insights')
     revalidatePath('/')
 }
 
 export async function deleteArticle(id: string) {
+    await requireAdmin()
     await prisma.article.delete({
         where: { id }
     })
 
+    updateTag('articles')
+    updateTag('taxonomy')
     revalidatePath('/admin/articles')
     revalidatePath('/insights')
     revalidatePath('/')
 }
 
 export async function updateArticle(id: string, formData: FormData) {
+    await requireAdmin()
     const title = formData.get('title') as string
     const category = formData.get('category') as string
     const executiveSummary = formData.get('executiveSummary') as string
@@ -105,11 +119,11 @@ export async function updateArticle(id: string, formData: FormData) {
         })
     )
 
-    await prisma.articleCategory.deleteMany({ where: { articleId: id } })
-    await prisma.articleSection.deleteMany({ where: { articleId: id } })
-    await prisma.articleTag.deleteMany({ where: { articleId: id } })
-
-    await prisma.article.update({
+    await prisma.$transaction([
+      prisma.articleCategory.deleteMany({ where: { articleId: id } }),
+      prisma.articleSection.deleteMany({ where: { articleId: id } }),
+      prisma.articleTag.deleteMany({ where: { articleId: id } }),
+      prisma.article.update({
         where: { id },
         data: {
             title,
@@ -120,6 +134,7 @@ export async function updateArticle(id: string, formData: FormData) {
             pdfUrl,
             pdfTitle,
             pdfCoverImageUrl,
+            ...(formData.has('pdfCoverLayout') && { pdfCoverLayout: pdfCoverLayout(formData) }),
             pdfLinkText,
             pdfLabel,
             categories: {
@@ -132,8 +147,11 @@ export async function updateArticle(id: string, formData: FormData) {
                 create: tagRecords.map(tag => ({ tagId: tag.id }))
             },
         }
-    })
+      }),
+    ])
 
+    updateTag('articles')
+    updateTag('taxonomy')
     revalidatePath('/admin/articles')
     revalidatePath(`/insights/${id}`)
     revalidatePath('/insights')

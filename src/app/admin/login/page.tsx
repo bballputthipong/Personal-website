@@ -19,14 +19,14 @@ export default function LoginPage() {
     }
 
     return (
-        <div className="min-h-screen bg-slate-50 flex items-center justify-center px-4">
+        <div className="admin-login min-h-screen bg-slate-50 flex items-center justify-center px-4">
             <div className="max-w-md w-full bg-white border border-slate-200 p-8 shadow-md">
                 <div className="flex justify-center mb-6">
                     <div className="p-4 bg-slate-50 border border-slate-200">
                         <Lock className="text-[#00508F]" size={32} />
                     </div>
                 </div>
-                <h2 className="text-2xl font-serif font-bold text-[#051c2c] text-center mb-8">Admin Portal Login</h2>
+                <h1 className="text-2xl font-serif font-bold text-[#051c2c] text-center mb-8">Admin Portal Login</h1>
 
                 {error && (
                     <div className="mb-6 p-4 bg-red-50 border border-red-200 text-red-600 text-sm text-center">
@@ -36,22 +36,22 @@ export default function LoginPage() {
 
                 <form action={handleSubmit} className="space-y-6">
                     <div>
-                        <label className="block text-sm font-medium text-slate-600 mb-2">Username</label>
+                        <label htmlFor="login-username" className="block text-sm font-medium text-slate-600 mb-2">Username</label>
                         <input
-                            name="username"
+                            name="username" id="login-username"
                             type="text"
                             className="w-full bg-white border border-slate-300 px-4 py-3 text-[#051c2c] focus:outline-none focus:border-[#051c2c] transition-colors"
-                            placeholder="Enter username"
+                            autoComplete="username" placeholder="Enter username"
                             required
                         />
                     </div>
                     <div>
-                        <label className="block text-sm font-medium text-slate-600 mb-2">Password</label>
+                        <label htmlFor="login-password" className="block text-sm font-medium text-slate-600 mb-2">Password</label>
                         <input
-                            name="password"
+                            name="password" id="login-password"
                             type="password"
                             className="w-full bg-white border border-slate-300 px-4 py-3 text-[#051c2c] focus:outline-none focus:border-[#051c2c] transition-colors"
-                            placeholder="••••••••"
+                            autoComplete="current-password" placeholder="••••••••"
                             required
                         />
                     </div>

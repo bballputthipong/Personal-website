@@ -1,13 +1,17 @@
 'use client'
 
-import parse, { HTMLReactParserOptions, Element } from 'html-react-parser'
-import ArticleChartBlock from './ArticleChartBlock'
+import { domToReact, htmlToDOM, type HTMLReactParserOptions, Element } from 'html-react-parser'
+import { structureArticle } from '@/lib/article-outline'
+import dynamic from 'next/dynamic'
 import ArticleSidebarBox from './ArticleSidebarBox'
 import { useState, useEffect, useRef, useId } from 'react'
+
+const ArticleChartBlock = dynamic(() => import('./ArticleChartBlock'))
 
 interface ArticleContentProps {
     rawHtml: string
     className?: string
+    structured?: boolean
 }
 
 // ── Auto-sizing iframe with styled wrapper ────────────────────────────────────
@@ -15,6 +19,7 @@ function AutoIframe({ rawHtml, label }: { rawHtml: string; label: string }) {
     const reactId = useId()
     const safeId = reactId.replace(/:/g, '')
     const [height, setHeight] = useState(1000) // Start tall to allow natural rendering
+    const frame = useRef<HTMLIFrameElement>(null)
 
     // Inject resize script
     const srcDoc = (() => {
@@ -78,7 +83,7 @@ function AutoIframe({ rawHtml, label }: { rawHtml: string; label: string }) {
 
     useEffect(() => {
         const handler = (e: MessageEvent) => {
-            if (e.data?.type === 'iframe-resize' && e.data.id === safeId && e.data.height > 10) {
+            if (e.source === frame.current?.contentWindow && e.data?.type === 'iframe-resize' && e.data.id === safeId && Number.isFinite(e.data.height) && e.data.height > 10) {
                 setHeight(e.data.height + 5);
             }
         }
@@ -103,8 +108,10 @@ function AutoIframe({ rawHtml, label }: { rawHtml: string; label: string }) {
     return (
         <div className="w-full my-8 overflow-hidden">
             <iframe
+                ref={frame}
                 id={safeId}
                 srcDoc={srcDoc}
+                sandbox="allow-scripts"
                 style={{ 
                     width: '100%', 
                     height, 
@@ -120,7 +127,7 @@ function AutoIframe({ rawHtml, label }: { rawHtml: string; label: string }) {
 }
 
 // ── Main parser ───────────────────────────────────────────────────────────────
-export default function ArticleContent({ rawHtml, className }: ArticleContentProps) {
+export default function ArticleContent({ rawHtml, className, structured = false }: ArticleContentProps) {
     const options: HTMLReactParserOptions = {
         replace(domNode) {
             if (!(domNode instanceof Element) || domNode.name !== 'div') return
@@ -176,9 +183,12 @@ export default function ArticleContent({ rawHtml, className }: ArticleContentPro
         }
     }
 
+    const nodes = htmlToDOM(rawHtml || '')
+    if (structured) structureArticle(nodes)
+
     return (
         <div className={className}>
-            {parse(rawHtml || '', options)}
+            {domToReact(nodes, options)}
         </div>
     )
 }

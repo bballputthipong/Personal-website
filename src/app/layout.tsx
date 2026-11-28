@@ -1,55 +1,27 @@
-import type { Metadata } from "next";
-import { Inter, Playfair_Display, DM_Sans, Kanit, IBM_Plex_Sans_Thai } from "next/font/google";
-import "./globals.css";
-import Navigation from "@/components/layout/Navigation";
-import Footer from "@/components/layout/Footer";
-
-const inter = Inter({
-  variable: "--font-inter",
-  subsets: ["latin"],
-});
-
-const playfair = Playfair_Display({
-  variable: "--font-playfair",
-  subsets: ["latin"],
-});
-
-const sourceSerif = Kanit({
-  variable: "--font-source-serif",
-  subsets: ["thai", "latin"],
-  weight: ["400", "500", "600", "700", "800", "900"],
-});
-
-const dmSans = DM_Sans({
-  variable: "--font-dm-sans",
-  subsets: ["latin"],
-});
-
-const ibmPlexThai = IBM_Plex_Sans_Thai({
-  variable: "--font-ibm-thai",
-  subsets: ["thai"],
-  weight: ["300", "400", "500", "600", "700"],
-});
+import type { Metadata } from 'next'
+import Navigation from '@/components/layout/Navigation'
+import Footer from '@/components/layout/Footer'
+import SiteMotion from '@/components/layout/SiteMotion'
+import { getCachedTaxonomy } from '@/lib/dataCache'
+import { insightSectors } from '@/lib/editorial-taxonomy'
+import './globals.css'
 
 export const metadata: Metadata = {
-  title: "Putthipong Sakunyangyuncharoen | Portfolio",
-  description: "Strategy & Data Professional Portfolio",
-};
+  title: { default: 'Putthipong S. | Strategy, product & technology', template: '%s | Putthipong S.' },
+  description: 'Independent writing, research and applied work in strategy, product and technology by Putthipong Sakunyangyuncharoen.',
+}
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const taxonomy = await getCachedTaxonomy().catch(() => [])
+  const sectors = insightSectors(taxonomy).map(({ name, sections }) => ({ name, sections: sections.map(({ name }) => ({ name })) }))
   return (
-    <html lang="en">
-      <body className={`${inter.variable} ${playfair.variable} ${sourceSerif.variable} ${dmSans.variable} ${ibmPlexThai.variable} antialiased bg-slate-50 text-slate-900 min-h-screen flex flex-col`}>
-        <Navigation />
-        <main className="flex-grow pt-20">
-          {children}
-        </main>
+    <html lang="en" data-scroll-behavior="smooth" className={process.env.LOCAL_PREVIEW === '1' ? 'local-preview' : undefined}>
+      <body>
+        <a href="#main-content" className="skip-link">Skip to content</a>
+        <Navigation sectors={sectors} />
+        <main id="main-content"><SiteMotion />{children}</main>
         <Footer />
       </body>
     </html>
-  );
+  )
 }

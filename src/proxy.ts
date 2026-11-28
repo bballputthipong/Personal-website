@@ -1,24 +1,10 @@
-import { NextResponse } from 'next/server'
-import type { NextRequest } from 'next/server'
+import { NextResponse, type NextRequest } from 'next/server'
+import { adminCookie, validAdminSession } from '@/lib/admin-session'
 
 export default function proxy(request: NextRequest) {
-    // Only apply basic auth to /admin routes
-    if (request.nextUrl.pathname.startsWith('/admin')) {
-        // Allow access to the login page itself
-        if (request.nextUrl.pathname === '/admin/login') {
-            return NextResponse.next()
-        }
-
-        const session = request.cookies.get('admin_session')
-
-        if (!session || session.value !== 'authenticated') {
-            return NextResponse.redirect(new URL('/admin/login', request.url))
-        }
-
-        return NextResponse.next()
-    }
+  if (request.nextUrl.pathname === '/admin/login') return NextResponse.next()
+  if (validAdminSession(request.cookies.get(adminCookie)?.value)) return NextResponse.next()
+  return NextResponse.redirect(new URL('/admin/login', request.url))
 }
 
-export const config = {
-    matcher: '/admin/:path*',
-}
+export const config = { matcher: '/admin/:path*' }
