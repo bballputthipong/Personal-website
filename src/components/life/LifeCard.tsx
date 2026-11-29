@@ -3,9 +3,10 @@
 import Link from 'next/link'
 import Image from 'next/image'
 import { BookOpen, Globe2, Footprints, Palette, Play, Images } from 'lucide-react'
-import { coverOf, type Journal, type LifeCategory, type LifePost } from '@/lib/life-journal'
+import { coverOf, type Journal, type LifeCategory } from '@/lib/life-journal'
 import { useEffect, useRef, useState } from 'react'
 import { lifeThumbnailWidths } from '@/lib/life-thumbnails'
+import type { LifeFeedPost } from '@/lib/life-data'
 import './life-tiles.css'
 
 const icons = { 'The Bookshelf': BookOpen, 'The Culture': Globe2, 'The Physical': Footprints, 'The Studio': Palette }
@@ -22,14 +23,14 @@ export function CategoryIcon({ category }: { category: LifeCategory }) {
   return <Icon size={17} aria-hidden="true" />
 }
 
-export function LifeImage({ src, alt, focal, width, height, eager = false, onSettled }: {
-  src: string; alt: string; focal?: string; width?: number; height?: number; eager?: boolean; onSettled?: () => void
+export function LifeImage({ src, alt, focal, width, height, eager = false, priority = eager, onSettled }: {
+  src: string; alt: string; focal?: string; width?: number; height?: number; eager?: boolean; priority?: boolean; onSettled?: () => void
 }) {
   const [missing, setMissing] = useState(false)
   if (!src || missing) return <div className="life-media-unavailable">Image unavailable</div>
   const onFailure = () => { setMissing(true); onSettled?.() }
   const loading = eager ? 'eager' : 'lazy'
-  const fetchPriority = eager ? 'high' : 'auto'
+  const fetchPriority = priority ? 'high' : 'auto'
   if (focal && /^\/api\/life-media\/[a-f0-9-]{36}$/.test(src)) {
     return <img src={`${src}?w=640`} srcSet={lifeThumbnailWidths.map((size) => `${src}?w=${size} ${size}w`).join(', ')}
       sizes={tileSizes} alt={alt} loading={loading} fetchPriority={fetchPriority} decoding="async" className="life-tile-photo"
@@ -43,7 +44,7 @@ export function LifeImage({ src, alt, focal, width, height, eager = false, onSet
     unoptimized={unoptimized} style={{ objectFit: 'cover', objectPosition: focal }} onError={onFailure} onLoad={onSettled} />
 }
 
-function LifeVideoTile({ src, poster, focal, autoplay, eager }: { src?: string; poster: string; focal: string; autoplay: boolean; eager: boolean }) {
+function LifeVideoTile({ src, poster, focal, autoplay, eager, priority }: { src?: string; poster: string; focal: string; autoplay: boolean; eager: boolean; priority: boolean }) {
   const tile = useRef<HTMLDivElement>(null)
   const [visible, setVisible] = useState(false)
   const [posterReady, setPosterReady] = useState(!poster)
@@ -72,16 +73,26 @@ function LifeVideoTile({ src, poster, focal, autoplay, eager }: { src?: string; 
     }
   }, [autoplay, src])
 
-  const canStream = visible && posterReady && Boolean(src)
+  const [readyToStream, setReadyToStream] = useState(false)
+  const canStream = visible && posterReady && readyToStream && Boolean(src)
+  useEffect(() => {
+    if (!visible || !posterReady) return
+    // Let first-viewport posters and still images finish before opening video streams.
+    const timer = window.setTimeout(() => setReadyToStream(true), 650)
+    return () => window.clearTimeout(timer)
+  }, [visible, posterReady])
   return <div className="life-video-layer" ref={tile}>
-    {poster ? <LifeImage src={poster} alt="" focal={focal} eager={eager} onSettled={() => setPosterReady(true)} /> : <div className="life-video-fallback" />}
+    {poster ? <LifeImage src={poster} alt="" focal={focal} eager={eager} priority={priority} onSettled={() => setPosterReady(true)} /> : <div className="life-video-fallback" />}
     {canStream && <video src={src} className="life-inline-video" muted loop playsInline autoPlay preload="none" aria-hidden="true" tabIndex={-1}
       style={{ objectPosition: focal }} data-playing={playing} onLoadStart={() => setPlaying(false)} onPlaying={() => setPlaying(true)} onError={() => setPlaying(false)} />}
     {(!canStream || !playing) && <span className="life-play" role="img" aria-label="Video"><Play size={22} fill="currentColor" /></span>}
   </div>
 }
 
-export function LifeTile({ post, autoplay = false, eager = false }: { post: Journal; autoplay?: boolean; eager?: boolean }) {
+export function LifeTile({ post, autoplay = false, eager = false, priority = eager, mediaCount = post.media.length }: {
+  post: Pick<Journal, 'type' | 'category' | 'ratio' | 'poster' | 'caption' | 'textBody' | 'media' | 'coverId' | 'x' | 'y'>;
+  autoplay?: boolean; eager?: boolean; priority?: boolean; mediaCount?: number
+}) {
   const cover = coverOf(post)
   const focal = `${post.x}% ${post.y}%`
   const art = noteArt[post.category]
@@ -89,19 +100,19 @@ export function LifeTile({ post, autoplay = false, eager = false }: { post: Jour
   return <div className={`life-tile life-tile-${post.type.toLowerCase()}`} data-category={post.category}
     data-landscape={post.ratio === '16:9' || post.ratio === '4:3' || undefined} style={{ aspectRatio: post.ratio.replace(':', '/') }}>
     {post.type === 'TEXT' ? <>
-      <div className="life-note-art"><LifeImage src={`/editorial/${art[seed % art.length]}.webp`} alt="" focal="50% 50%" eager={eager} /></div>
+      <div className="life-note-art"><LifeImage src={`/editorial/${art[seed % art.length]}.webp`} alt="" focal="50% 50%" eager={eager} priority={priority} /></div>
       <div className="life-note-copy"><p>{post.textBody || 'Your text appears here.'}</p></div>
-    </> : post.type === 'VIDEO' ? <LifeVideoTile key={`${post.poster}:${post.media[0]?.url}`} src={post.media[0]?.url} poster={post.poster} focal={focal} autoplay={autoplay} eager={eager} /> :
-      <LifeImage key={cover?.url} src={cover?.url || ''} alt={cover?.alt || ''} focal={focal} eager={eager} />}
+    </> : post.type === 'VIDEO' ? <LifeVideoTile key={`${post.poster}:${post.media[0]?.url}`} src={post.media[0]?.url} poster={post.poster} focal={focal} autoplay={autoplay} eager={eager} priority={priority} /> :
+      <LifeImage key={cover?.url} src={cover?.url || ''} alt={cover?.alt || ''} focal={focal} eager={eager} priority={priority} />}
     <span className="life-category-badge" title={post.category} role="img" aria-label={post.category}><CategoryIcon category={post.category} /></span>
-    {post.type === 'IMAGE' && post.media.length > 1 && <span className="life-count" aria-label={`${post.media.length} images`}><Images size={14} aria-hidden="true" />{post.media.length}</span>}
+    {post.type === 'IMAGE' && mediaCount > 1 && <span className="life-count" aria-label={`${mediaCount} images`}><Images size={14} aria-hidden="true" />{mediaCount}</span>}
   </div>
 }
 
-export function LifeCard({ post, category, eager }: { post: LifePost; category?: string; eager?: boolean }) {
+export function LifeCard({ post, category, eager, priority }: { post: LifeFeedPost; category?: string; eager?: boolean; priority?: boolean }) {
   const href = `/life/${encodeURIComponent(post.id)}${category ? `?category=${encodeURIComponent(category)}` : ''}`
   return <Link className="life-card" href={href} scroll={false} prefetch={false} aria-label={`${post.category}: ${post.caption || post.textBody.slice(0, 90) || 'Untitled'}${post.type === 'VIDEO' ? ' (video)' : ''}`}>
-    <LifeTile post={post} autoplay eager={eager} />
+    <LifeTile post={post} autoplay eager={eager} priority={priority} mediaCount={post.mediaCount} />
     {post.caption && <p className="life-caption">{post.caption}</p>}
   </Link>
 }

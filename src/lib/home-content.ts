@@ -5,6 +5,8 @@ export const homeDefaults = {
   heroAlt: 'Putthipong Sakunyangyuncharoen',
   heroFocalX: '53',
   heroFocalY: '33',
+  heroDesktopCrop: '',
+  heroMobileCrop: '',
   heroButton: 'Explore my work',
   heroLink: '/portfolio',
   insightsTitle: 'Ideas worth exploring',

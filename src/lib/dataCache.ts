@@ -70,7 +70,7 @@ export const getCachedArticleById = (id: string) => unstable_cache(
             }
         })
     },
-    [`article-${id}`],
+    [`article-detail-v2-${id}`],
     { revalidate: 60, tags: ['articles', `article-${id}`] }
 )()
 

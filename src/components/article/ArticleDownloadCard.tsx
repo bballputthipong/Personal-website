@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
 import { Download } from 'lucide-react'
 
 interface ArticleDownloadCardProps {
@@ -16,11 +16,13 @@ interface ArticleDownloadCardProps {
 function ReportCover({ src, layout }: { src: string; layout?: string | null }) {
   const [orientation, setOrientation] = useState('portrait')
   const [failed, setFailed] = useState(false)
+  const sizeCover = useCallback((image: HTMLImageElement | null) => {
+    if (image?.naturalWidth) setOrientation(image.naturalWidth > image.naturalHeight ? 'landscape' : 'portrait')
+  }, [])
   if (failed) return null
   return <div className="article-file-art" data-layout={layout === 'portrait' || layout === 'landscape' ? layout : orientation}>
     {/* eslint-disable-next-line @next/next/no-img-element */}
-    <img src={src} alt="" loading="lazy" onLoad={({ currentTarget }) =>
-      setOrientation(currentTarget.naturalWidth > currentTarget.naturalHeight ? 'landscape' : 'portrait')}
+    <img src={src} alt="" loading="lazy" ref={sizeCover} onLoad={({ currentTarget }) => sizeCover(currentTarget)}
       onError={() => setFailed(true)} />
   </div>
 }

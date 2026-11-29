@@ -14,7 +14,9 @@ import Placeholder from '@tiptap/extension-placeholder'
 import { TextStyle } from '@tiptap/extension-text-style'
 import { Color } from '@tiptap/extension-color'
 import { HtmlBoxExtension } from '@/components/admin/ChartBlockExtension'
+import { CropImageInput } from '@/components/admin/CropImageInput'
 import { SidebarBoxExtension } from '@/components/admin/SidebarBoxExtension'
+import { articleAuthorLimit, defaultArticleAuthor, readArticleAuthors, type ArticleAuthor } from '@/lib/article-authors'
 import ArticleView, { type ArticleViewData } from '@/components/article/ArticleView'
 import { LegacyChartExtension } from '@/components/admin/LegacyChartExtension'
 import { useRouter } from 'next/navigation'
@@ -44,25 +46,22 @@ const TextColorBtn = ({ editor, color, label }: { editor: Editor, color: string,
 const MenuBar = ({ editor, isUploading, setIsUploading, onUploadError }: {
     editor: Editor | null; isUploading: boolean; setIsUploading: (uploading: boolean) => void; onUploadError: (message: string) => void
 }) => {
+    const inlineImageInput = useRef<HTMLInputElement>(null)
     useEditorState({ editor, selector: ({ transactionNumber }) => transactionNumber })
     if (!editor) return null
     const insertBlock = (content: JSONContent) => editor.chain().focus().insertContentAt(editor.state.selection.to, content).run()
-    const addImage = () => {
-        if (isUploading) return
-        const input = document.createElement('input'); input.type = 'file'; input.accept = 'image/jpeg,image/png,image/webp,image/avif,image/gif'
-        input.onchange = async () => {
-            if (input.files?.length) {
-                const formData = new FormData(); formData.append('file', input.files[0]); formData.append('prefix', 'articles')
-                setIsUploading(true)
-                try {
-                    const response = await fetch('/api/upload', { method: 'POST', body: formData })
-                    const result = await response.json()
-                    if (!response.ok || !result.url) throw new Error(result.error || 'Image upload failed.')
-                    insertBlock({ type: 'image', attrs: { src: result.url } })
-                } catch (error) { onUploadError(error instanceof Error ? error.message : 'Image upload failed.') }
-                finally { setIsUploading(false) }
-            }
-        }; input.click()
+    async function addImage(file: File) {
+        const formData = new FormData()
+        formData.append('file', file)
+        formData.append('prefix', 'articles')
+        setIsUploading(true)
+        try {
+            const response = await fetch('/api/upload', { method: 'POST', body: formData })
+            const result = await response.json()
+            if (!response.ok || !result.url) throw new Error(result.error || 'Image upload failed.')
+            insertBlock({ type: 'image', attrs: { src: result.url } })
+        } catch (error) { onUploadError(error instanceof Error ? error.message : 'Image upload failed.') }
+        finally { setIsUploading(false) }
     }
     return (
         <div className="flex flex-wrap items-center gap-1 px-3 py-2 bg-slate-50 border-b border-slate-200" role="group" aria-label="Article formatting">
@@ -86,7 +85,8 @@ const MenuBar = ({ editor, isUploading, setIsUploading, onUploadError }: {
             <ToolBtn onClick={() => editor.chain().focus().toggleBlockquote().run()} active={editor.isActive('blockquote')} title="Blockquote"><Quote size={15} /></ToolBtn>
             <ToolBtn onClick={() => editor.chain().focus().setHorizontalRule().run()} active={false} title="Divider"><Minus size={15} /></ToolBtn>
             <Sep />
-            <ToolBtn onClick={addImage} active={false} title="Insert Image">{isUploading ? <span className="text-[10px] font-bold">...</span> : <ImageIcon size={15} />}</ToolBtn>
+            <CropImageInput inputRef={inlineImageInput} hidden onPick={([file]) => void addImage(file)} />
+            <ToolBtn onClick={() => { if (!isUploading) inlineImageInput.current?.click() }} active={false} title="Insert Image">{isUploading ? <span className="text-[10px] font-bold">...</span> : <ImageIcon size={15} />}</ToolBtn>
             <ToolBtn onClick={() => insertBlock({ type: 'htmlBox' })} active={false} title="Insert HTML/CSS Box"><BarChart2 size={15} /></ToolBtn>
             <ToolBtn onClick={() => insertBlock({ type: 'sidebarBox' })} active={false} title="Insert Sidebar Box"><PanelRight size={15} /></ToolBtn>
             <Sep />
@@ -122,6 +122,16 @@ export default function AdminArticleForm({ initialData }: { initialData?: any })
     const [selectedSectionIds, setSelectedSectionIds] = useState<string[]>(initialData?.sections?.map((s: any) => s.sectionId) || [])
     const [tags, setTags] = useState<string[]>(initialData?.tags?.map((t: any) => t.tag.name) || [])
     const [newTag, setNewTag] = useState('')
+    const [authors, setAuthors] = useState(() => {
+        const saved = readArticleAuthors(initialData?.authors)
+        const initialAuthors = saved.length ? saved : tags.includes('Editorial sample') ? [] : [defaultArticleAuthor]
+        return initialAuthors.map((author, id) => ({ ...author, id }))
+    })
+    const nextAuthorId = useRef(authors.length)
+
+    function editAuthor(id: number, field: keyof ArticleAuthor, value: string) {
+        setAuthors((current) => current.map((author) => author.id === id ? { ...author, [field]: value } : author))
+    }
 
     // Fetch taxonomy on mount
     useEffect(() => {
@@ -205,6 +215,7 @@ export default function AdminArticleForm({ initialData }: { initialData?: any })
             title: title.trim() || 'Untitled article',
             category: primaryCategory,
             executiveSummary: String(data.get('executiveSummary') || ''),
+            authors,
             content: bodyEdited.current ? editor.getHTML() : initialData?.content || editor.getHTML(),
             publishedDate: initialData?.publishedDate || new Date(),
             coverImageUrl: image('imageFile', initialData?.coverImageUrl, removeCoverImage),
@@ -226,6 +237,7 @@ export default function AdminArticleForm({ initialData }: { initialData?: any })
 
             if (editor.isEmpty && (bodyEdited.current || !initialData?.content)) throw new Error('Add some article content before publishing.')
             formData.set('category', primaryCategory)
+            formData.set('authors', JSON.stringify(authors.map(({ name, href }) => ({ name, href }))))
 
             // Taxonomy JSON
             formData.set('categoryIds', JSON.stringify(selectedCategoryIds))
@@ -394,6 +406,23 @@ export default function AdminArticleForm({ initialData }: { initialData?: any })
                         className="w-full bg-white border border-slate-300 px-3 py-2 text-[#051c2c] outline-none focus:border-[#051c2c] transition-colors resize-none" />
                 </div>
 
+                <section className="cms-article-panel cms-article-authors" aria-labelledby="article-authors-title">
+                    <h3 id="article-authors-title">Authors</h3>
+                    <p className="cms-field-hint">Names appear in this order on the article. A profile link is optional. Leaving the list empty uses the default site author.</p>
+                    <div className="cms-author-list">
+                        {authors.map(({ id, name, href }, index) => <fieldset className="cms-author-row" key={id}>
+                            <legend>Author {index + 1}</legend>
+                            <label>Name<input value={name} onChange={(event) => editAuthor(id, 'name', event.target.value)} maxLength={120} /></label>
+                            <label>Profile link (optional)<input value={href} onChange={(event) => editAuthor(id, 'href', event.target.value)} maxLength={2048} placeholder="https://… or /about" /></label>
+                            <button type="button" className="cms-author-remove text-link" onClick={() => setAuthors((current) => current.filter((author) => author.id !== id))} aria-label={`Remove author ${index + 1}`}>Remove</button>
+                        </fieldset>)}
+                    </div>
+                    <button type="button" className="button cms-secondary" disabled={authors.length >= articleAuthorLimit} onClick={() => {
+                        const id = nextAuthorId.current++
+                        setAuthors((current) => [...current, { id, name: '', href: '' }])
+                    }}><Plus size={16} aria-hidden="true" /> Add author</button>
+                </section>
+
                 {/* 5. Media */}
                 <div className="cms-article-panel">
                     <h3 className="text-[#051c2c] font-bold text-sm tracking-wide mb-3 border-b border-slate-200 pb-2 flex items-center gap-2">
@@ -402,7 +431,7 @@ export default function AdminArticleForm({ initialData }: { initialData?: any })
                     <div className="space-y-4">
                         <div>
                             <label htmlFor="imageFile" className="block text-xs font-medium text-slate-500 mb-1.5 uppercase tracking-wider">Cover Image (Article)</label>
-                            <input id="imageFile" type="file" name="imageFile" accept="image/*"
+                            <CropImageInput id="imageFile" name="imageFile"
                                 className="w-full text-slate-600 text-xs file:mr-3 file:py-1.5 file:px-3 file:border-0 file:text-xs file:font-semibold file:bg-slate-100 file:text-[#051c2c] hover:file:bg-slate-200 cursor-pointer" />
                             {initialData?.coverImageUrl && (
                                 <div className="mt-2 flex items-center gap-2">
@@ -450,7 +479,7 @@ export default function AdminArticleForm({ initialData }: { initialData?: any })
                                     <option value="landscape">Landscape</option>
                                 </select>
                             </label>
-                            <input id="pdfCoverFile" type="file" name="pdfCoverFile" accept="image/*"
+                            <CropImageInput id="pdfCoverFile" name="pdfCoverFile"
                                 className="w-full text-slate-600 text-xs file:mr-3 file:py-1.5 file:px-3 file:border-0 file:text-xs file:font-semibold file:bg-slate-100 file:text-[#051c2c] hover:file:bg-slate-200 cursor-pointer" />
                             {initialData?.pdfCoverImageUrl && (
                                 <div className="mt-2 flex items-center gap-2">

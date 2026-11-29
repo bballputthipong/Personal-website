@@ -63,8 +63,9 @@ Apply `prisma/postgres/career-journey.sql` before deploying the homepage and
 About CMS updates to an existing PostgreSQL database. Career dates and summaries
 come from existing About entries. The optional fields only control artwork and crop.
 
-### Article covers and project workflows
+### Article authors, covers, project workflows and Life media
 
-Apply `prisma/postgres/article-cover-layout.sql` and
+Apply `prisma/postgres/article-authors.sql`, `prisma/postgres/article-cover-layout.sql` and
 `prisma/postgres/portfolio-methodology-workflow.sql` to an existing PostgreSQL
-database before deploying the article cover and workflow editors.
+database before deploying the article and workflow editors. Apply
+`prisma/postgres/life-media-index.sql` to speed up published Life media lookups.

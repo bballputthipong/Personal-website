@@ -4,11 +4,11 @@ import { useState, type FormEvent } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import type { Portfolio } from '@prisma/client'
+import { CropImageInput } from '@/components/admin/CropImageInput'
 import { savePortfolio } from '@/app/actions/portfolio'
 import { projectArtwork, projectWorkflow } from '@/lib/project-presentation'
 
 type MediaName = 'coverImageUrl' | 'methodologyImage' | 'pdfAttachmentUrl'
-const imageTypes = 'image/jpeg,image/png,image/webp,image/avif,image/gif'
 
 function MediaField({ name, label, initial, fallback }: { name: MediaName; label: string; initial?: string | null; fallback?: string }) {
   const [url, setUrl] = useState(initial || '')
@@ -17,7 +17,8 @@ function MediaField({ name, label, initial, fallback }: { name: MediaName; label
   const shown = safeUrl || fallback
   return <div className="project-cms-media">
     <label>{label}<input name={name} placeholder="/editorial/cover.webp or https://…" value={url} onChange={(e) => setUrl(e.target.value)} /></label>
-    <label>{image ? 'Upload image' : 'Upload PDF'}<input type="file" name={`${name}File`} accept={image ? imageTypes : 'application/pdf'} /></label>
+    {image ? <label>Upload image<CropImageInput name={`${name}File`} /></label> :
+      <label>Upload PDF<input type="file" name={`${name}File`} accept="application/pdf" /></label>}
     {url && <button type="button" className="text-link" onClick={() => setUrl('')}>Clear saved URL</button>}
     {shown && (image
       // eslint-disable-next-line @next/next/no-img-element

@@ -16,7 +16,7 @@ export const emptyJournal: Journal = {
   media: [], coverId: '', poster: '', x: 50, y: 50,
 }
 
-export function coverOf(post: Journal) {
+export function coverOf(post: Pick<Journal, 'media' | 'coverId'>) {
   return post.media.find(({ id }) => id === post.coverId) ?? post.media[0]
 }
 

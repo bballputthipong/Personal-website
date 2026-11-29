@@ -7,6 +7,7 @@ import ImageExtension from '@tiptap/extension-image'
 import Placeholder from '@tiptap/extension-placeholder'
 import { TextStyle } from '@tiptap/extension-text-style'
 import { Color } from '@tiptap/extension-color'
+import { CropImageInput } from '@/components/admin/CropImageInput'
 import { HtmlBoxExtension } from '@/components/admin/ChartBlockExtension'
 import { Bold, Italic, List, ListOrdered, Undo2, Redo2, Upload } from 'lucide-react'
 
@@ -30,11 +31,12 @@ export function AboutFilePicker({ label, accept, disabled, onPick }: {
     <button type="button" className="button cms-secondary" disabled={disabled} onClick={() => input.current?.click()}>
       <Upload size={16} aria-hidden="true" /> {label}
     </button>
-    <input ref={input} type="file" accept={accept} hidden onChange={(event) => {
-      const file = event.currentTarget.files?.[0]
-      if (file) onPick(file)
-      event.currentTarget.value = ''
-    }} />
+    {accept.startsWith('image/') ? <CropImageInput inputRef={input} accept={accept} hidden onPick={([file]) => onPick(file)} /> :
+      <input ref={input} type="file" accept={accept} hidden onChange={(event) => {
+        const file = event.currentTarget.files?.[0]
+        if (file) onPick(file)
+        event.currentTarget.value = ''
+      }} />}
   </>
 }
 

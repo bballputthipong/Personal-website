@@ -1,9 +1,11 @@
 'use client'
 
 import { Node, mergeAttributes } from '@tiptap/core'
-import { ReactNodeViewRenderer, NodeViewWrapper } from '@tiptap/react'
+import { ReactNodeViewRenderer, NodeViewWrapper, type NodeViewProps } from '@tiptap/react'
 import { useState } from 'react'
-import { Plus, Minus, X, Pencil, Eye } from 'lucide-react'
+import { articleSidebarPlacement, articleSidebarPlacements } from '@/lib/article-sidebar'
+import ArticleSidebarBox from '@/components/article/ArticleSidebarBox'
+import { X, Pencil, Eye } from 'lucide-react'
 
 // ─── TipTap Node ─────────────────────────────────────────────────────────────
 export const SidebarBoxExtension = Node.create({
@@ -16,6 +18,7 @@ export const SidebarBoxExtension = Node.create({
             label:   { default: 'Sidebar' },
             title:   { default: 'About the research' },
             content: { default: '' },
+            placement: { default: 'inline' },
         }
     },
 
@@ -27,6 +30,7 @@ export const SidebarBoxExtension = Node.create({
                 return {
                     label: dom.getAttribute('data-label') || 'Sidebar',
                     title: dom.getAttribute('data-title') || 'About the research',
+                    placement: articleSidebarPlacement(dom.getAttribute('data-placement')),
                     content: decodeURIComponent(dom.getAttribute('data-content') || '')
                 }
             }
@@ -38,6 +42,7 @@ export const SidebarBoxExtension = Node.create({
             'data-type':    'sidebar-box',
             'data-label':   HTMLAttributes.label,
             'data-title':   HTMLAttributes.title,
+            'data-placement': articleSidebarPlacement(HTMLAttributes.placement),
             'data-content': encodeURIComponent(HTMLAttributes.content || ''),
         })]
     },
@@ -48,20 +53,20 @@ export const SidebarBoxExtension = Node.create({
 })
 
 // ─── NodeView (Admin preview) ─────────────────────────────────────────────────
-function SidebarBoxNodeView({ node, updateAttributes, deleteNode }: any) {
+function SidebarBoxNodeView({ node, updateAttributes, deleteNode }: NodeViewProps) {
     const [isEditing, setIsEditing] = useState(!node.attrs.content)
     const [label,   setLabel]   = useState(node.attrs.label   || 'Sidebar')
     const [title,   setTitle]   = useState(node.attrs.title   || 'About the research')
     const [content, setContent] = useState(node.attrs.content || '')
-    const [open,    setOpen]    = useState(false)
+    const [placement, setPlacement] = useState(articleSidebarPlacement(node.attrs.placement))
 
     const save = () => {
-        updateAttributes({ label, title, content })
+        updateAttributes({ label, title, content, placement })
         setIsEditing(false)
     }
 
     return (
-        <NodeViewWrapper>
+        <NodeViewWrapper contentEditable={false}>
             <div style={{
                 border: isEditing ? '2px solid #007bff' : '1px solid #ddd',
                 borderRadius: 4,
@@ -72,10 +77,10 @@ function SidebarBoxNodeView({ node, updateAttributes, deleteNode }: any) {
             }}>
                 {/* Header */}
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '8px 12px', borderBottom: '1px solid #e2e8f0', background: isEditing ? '#eff6ff' : '#f0f0f0' }}>
-                    <span style={{ fontSize: 12, fontWeight: 600, color: '#475569' }}>📌 Sidebar Box</span>
+                    <span style={{ fontSize: 12, fontWeight: 600, color: '#475569' }}>Sidebar · {articleSidebarPlacements.find((option) => option.value === placement)?.label}</span>
                     <div style={{ display: 'flex', gap: 4 }}>
                         {!isEditing && (
-                            <button type="button" onClick={() => setIsEditing(true)} style={iconBtn} title="Edit">
+                            <button type="button" onClick={() => setIsEditing(true)} style={iconBtn} aria-label="Edit sidebar" title="Edit sidebar">
                                 <Pencil size={13} style={{ color: '#007bff' }} />
                             </button>
                         )}
@@ -84,7 +89,7 @@ function SidebarBoxNodeView({ node, updateAttributes, deleteNode }: any) {
                                 <Eye size={13} style={{ marginRight: 3 }} /> Preview
                             </button>
                         )}
-                        <button type="button" onClick={deleteNode} style={iconBtn} title="Delete">
+                        <button type="button" onClick={deleteNode} style={iconBtn} aria-label="Delete sidebar" title="Delete sidebar">
                             <X size={13} style={{ color: '#ef4444' }} />
                         </button>
                     </div>
@@ -105,6 +110,13 @@ function SidebarBoxNodeView({ node, updateAttributes, deleteNode }: any) {
                                     placeholder="About the research" style={inputStyle} onClick={e => e.stopPropagation()} />
                             </div>
                         </div>
+                        <label>
+                            <span style={labelStyle}>Placement on desktop</span>
+                            <select value={placement} onChange={e => setPlacement(articleSidebarPlacement(e.target.value))} style={inputStyle}>
+                                {articleSidebarPlacements.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+                            </select>
+                            <span className="cms-field-hint">Margin notes sit beside the text on wide screens and inside the article on mobile. Place the box between paragraphs to use a margin.</span>
+                        </label>
                         <div>
                             <label style={labelStyle}>Content (HTML supported)</label>
                             <textarea
@@ -122,24 +134,8 @@ function SidebarBoxNodeView({ node, updateAttributes, deleteNode }: any) {
                     </div>
                 ) : (
                     /* Preview mode */
-                    <div>
-                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px 16px 8px' }}>
-                            <span style={{ fontSize: 13, color: '#555', fontWeight: 500 }}>{label}</span>
-                            <button
-                                type="button"
-                                onClick={() => setOpen(o => !o)}
-                                style={{ width: 32, height: 32, borderRadius: '50%', background: '#111', color: '#fff', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
-                            >
-                                {open ? <Minus size={14} /> : <Plus size={14} />}
-                            </button>
-                        </div>
-                        <div style={{ padding: '0 16px 12px', fontFamily: 'Georgia, serif', fontSize: 20, fontWeight: 700, color: '#111', lineHeight: 1.3 }}>
-                            {title}
-                        </div>
-                        {open && (
-                            <div style={{ padding: '0 16px 16px', fontSize: 15, lineHeight: 1.75, color: '#222' }}
-                                dangerouslySetInnerHTML={{ __html: content }} />
-                        )}
+                    <div className="cms-sidebar-block-preview">
+                        <ArticleSidebarBox label={label} title={title} content={content} placement="inline" />
                     </div>
                 )}
             </div>

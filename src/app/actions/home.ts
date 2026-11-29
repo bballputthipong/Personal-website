@@ -4,6 +4,7 @@ import { Prisma } from '@prisma/client'
 import { revalidatePath, updateTag } from 'next/cache'
 import prisma from '@/lib/prisma'
 import { requireAdmin } from '@/lib/admin-session'
+import { readSavedCrop } from '@/lib/image-crop'
 import { heroFocalFields, homeDefaults, homeFields, homeLifeCards, homeSettingKey } from '@/lib/home-content'
 
 type SaveState = { error: string } | { content: typeof homeDefaults; version: string }
@@ -28,6 +29,13 @@ export async function saveHome(formData: FormData, version: string): Promise<Sav
       return { error: `${heroFocalFields[key]} must be between 0 and 100.` }
     }
     content[key] = String(Number(value))
+  }
+  for (const key of ['heroDesktopCrop', 'heroMobileCrop'] as const) {
+    const value = String(formData.get(key) ?? '')
+    if (!value) continue
+    const crop = readSavedCrop(value)
+    if (!crop) return { error: 'The image crop is invalid. Reopen the crop editor and try again.' }
+    content[key] = JSON.stringify(crop)
   }
   for (const { name, imageKey } of homeLifeCards) {
     const value = String(formData.get(imageKey) ?? '').trim()

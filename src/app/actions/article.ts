@@ -1,6 +1,7 @@
 'use server'
 
 import prisma from '@/lib/prisma'
+import { parseArticleAuthors } from '@/lib/article-authors'
 import { revalidatePath, updateTag } from 'next/cache'
 import { requireAdmin } from '@/lib/admin-session'
 
@@ -33,6 +34,8 @@ export async function createArticle(formData: FormData) {
         throw new Error('Missing required fields')
     }
 
+    const authors = formData.has('authors') ? parseArticleAuthors(formData.get('authors')) : undefined
+
     // Ensure tags exist (upsert)
     const tagRecords = await Promise.all(
         tagNames.map(async (name: string) => {
@@ -50,6 +53,7 @@ export async function createArticle(formData: FormData) {
             category: category || 'Uncategorized',
             executiveSummary,
             content,
+            authors,
             coverImageUrl,
             pdfUrl,
             pdfTitle,
@@ -108,6 +112,7 @@ export async function updateArticle(id: string, formData: FormData) {
     const tagNames = JSON.parse(formData.get('tagNames') as string || '[]') as string[]
 
     if (!title || !executiveSummary || !content) throw new Error('Missing required fields')
+    const authors = formData.has('authors') ? parseArticleAuthors(formData.get('authors')) : undefined
 
     const tagRecords = await Promise.all(
         tagNames.map(async (name: string) => {
@@ -130,6 +135,7 @@ export async function updateArticle(id: string, formData: FormData) {
             category: category || 'Uncategorized',
             executiveSummary,
             content,
+            authors,
             coverImageUrl,
             pdfUrl,
             pdfTitle,

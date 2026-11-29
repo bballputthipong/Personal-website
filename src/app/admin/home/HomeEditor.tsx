@@ -3,6 +3,9 @@
 import { useState, useTransition } from 'react'
 import { ArrowUpRight, BookOpen, FileText, Image as ImageIcon, LayoutTemplate, Monitor, Smartphone, Star, Upload } from 'lucide-react'
 import { saveHome } from '@/app/actions/home'
+import { ImageCropDialog } from '@/components/admin/ImageCropDialog'
+import { CropImageInput } from '@/components/admin/CropImageInput'
+import { readSavedCrop } from '@/lib/image-crop'
 import { HomeHeroStage } from '@/components/editorial/HomeHeroStage'
 import { sectorHref, sectorLabel } from '@/lib/editorial-taxonomy'
 import { heroFocalFields, homeDefaults, homeFields, homeLifeCards, insightSectorIntroKeys } from '@/lib/home-content'
@@ -10,6 +13,7 @@ import { heroFocalFields, homeDefaults, homeFields, homeLifeCards, insightSector
 type HomeContent = typeof homeDefaults
 type TextKey = keyof typeof homeFields
 type LifeImageKey = (typeof homeLifeCards)[number]['imageKey']
+type HeroCropKey = 'heroDesktopCrop' | 'heroMobileCrop'
 type ImageKey = 'heroImage' | LifeImageKey
 type Article = { id: string; title: string; category: string; coverImageUrl: string | null; executiveSummary: string }
 type Illustration = { title: string; image: string }
@@ -48,6 +52,7 @@ export function HomeEditor({ content, version, articles, portrait, experience, p
   content: HomeContent; version: string; articles: Article[]; portrait: string; experience?: Illustration; project?: Illustration
 }) {
   const [tab, setTab] = useState<Tab>('hero')
+  const [cropFor, setCropFor] = useState<HeroCropKey>()
   const [view, setView] = useState<(typeof viewOptions)[number]['name']>('Desktop')
   const [page, setPage] = useState(0)
   const [sector, setSector] = useState(0)
@@ -61,7 +66,10 @@ export function HomeEditor({ content, version, articles, portrait, experience, p
   const dirty = (Object.keys(draft) as (keyof HomeContent)[]).some((key) => draft[key] !== saved.content[key])
 
   function setField(key: keyof HomeContent, value: string) {
-    setDraft((current) => ({ ...current, [key]: value }))
+    setDraft((current) => ({
+      ...current, [key]: value,
+      ...(key === 'heroImage' && value !== current.heroImage ? { heroDesktopCrop: '', heroMobileCrop: '' } : {}),
+    }))
     setMessage(undefined)
   }
 
@@ -77,6 +85,7 @@ export function HomeEditor({ content, version, articles, portrait, experience, p
       const data = await response.json()
       if (!response.ok || !data.url) throw Error(data.error || 'The image could not be uploaded.')
       setField(key, data.url)
+      if (key === 'heroImage') setCropFor(view === 'Mobile' ? 'heroMobileCrop' : 'heroDesktopCrop')
     } catch (error) {
       setUploadError({ key, text: error instanceof Error ? error.message : 'The image could not be uploaded.' })
     } finally {
@@ -118,8 +127,9 @@ export function HomeEditor({ content, version, articles, portrait, experience, p
     return <div className="studio-image-control">
       <label className="studio-upload">
         <Upload size={17} aria-hidden="true" /> {uploading?.key === key ? 'Uploading image…' : 'Upload image'}
-        <input className="sr-only" type="file" accept="image/jpeg,image/png,image/webp,image/avif" disabled={Boolean(uploading)}
-          onChange={(event) => { const file = event.currentTarget.files?.[0]; if (file) void uploadImage(key, file); event.currentTarget.value = '' }} />
+        {key === 'heroImage' ? <input className="sr-only" type="file" accept="image/jpeg,image/png,image/webp,image/avif" disabled={Boolean(uploading)}
+          onChange={(event) => { const file = event.currentTarget.files?.[0]; if (file) void uploadImage(key, file); event.currentTarget.value = '' }} /> :
+          <CropImageInput className="sr-only" disabled={Boolean(uploading)} onPick={([file]) => void uploadImage(key, file)} />}
       </label>
       {draft[key] !== homeDefaults[key] && <button type="button" className="text-link" disabled={Boolean(uploading)} onClick={() => setField(key, homeDefaults[key])}>Restore default image</button>}
       {uploadError?.key === key && <p role="alert" className="studio-error">{uploadError.text}</p>}
@@ -166,13 +176,24 @@ export function HomeEditor({ content, version, articles, portrait, experience, p
           <section className="studio-fields" aria-label="Hero image settings">
             <h3>Image and crop</h3>{imageControl('heroImage')}
             {field('heroAlt', false, 'Alt text')}
-            {(Object.keys(heroFocalFields) as (keyof typeof heroFocalFields)[]).map((key) => <label className="studio-range" key={key}>
-              <span>{heroFocalFields[key]} <output>{draft[key]}%</output></span>
-              <input aria-label={heroFocalFields[key]} type="range" min={0} max={100} value={draft[key]} onChange={(event) => setField(key, event.target.value)} />
-            </label>)}
+            <div className="studio-crop-options">
+              {([{ key: 'heroDesktopCrop', label: 'Desktop', icon: Monitor }, { key: 'heroMobileCrop', label: 'Mobile', icon: Smartphone }] as const).map(({ key, label, icon: Icon }) =>
+                <button key={key} type="button" className="button cms-secondary" disabled={Boolean(uploading)} onClick={() => {
+                  setView(label)
+                  setCropFor(key)
+                }}><Icon size={16} aria-hidden="true" /> Crop for {label.toLowerCase()}</button>)}
+            </div>
+            <p className="studio-hint">Frame each screen separately. You can reopen the original photo to adjust either crop.</p>
+            <details className="studio-url"><summary>Fine-tune the original image</summary>
+              {(Object.keys(heroFocalFields) as (keyof typeof heroFocalFields)[]).map((key) => <label className="studio-range" key={key}>
+                <span>{heroFocalFields[key]} <output>{draft[key]}%</output></span>
+                <input type="range" min={0} max={100} value={draft[key]} onChange={(event) => setField(key, event.target.value)} />
+              </label>)}
+            </details>
             <button type="button" className="text-link" onClick={() => {
-              setDraft((current) => ({ ...current, heroFocalX: homeDefaults.heroFocalX, heroFocalY: homeDefaults.heroFocalY })); setMessage(undefined)
-            }}>Reset crop</button>
+              setDraft((current) => ({ ...current, heroDesktopCrop: '', heroMobileCrop: '', heroFocalX: homeDefaults.heroFocalX, heroFocalY: homeDefaults.heroFocalY }))
+              setMessage(undefined)
+            }}>Reset both crops</button>
           </section>
         </div>
       </>}
@@ -248,5 +269,9 @@ export function HomeEditor({ content, version, articles, portrait, experience, p
         </article> : <p className="studio-hint">Published articles will appear here.</p>}
       </>}
     </fieldset>
+    {cropFor && <ImageCropDialog key={cropFor} title={cropFor === 'heroMobileCrop' ? 'Crop for mobile' : 'Crop for desktop'} src={source('heroImage')}
+      initial={readSavedCrop(draft[cropFor])} suggestedRatio={cropFor === 'heroMobileCrop' ? '4:5' : '5:4'} onCancel={() => setCropFor(undefined)}
+      onOriginal={() => { setField(cropFor, ''); setCropFor(undefined) }}
+      onApply={(crop) => { setField(cropFor, JSON.stringify(crop)); setCropFor(undefined) }} />}
   </form>
 }

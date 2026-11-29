@@ -96,3 +96,7 @@
   .studio-feature { grid-template-columns: minmax(0,1fr); }
   .studio-feature-art { min-height: 0; aspect-ratio: 1.85; }
 }
+
+.studio-crop-options { display: flex; flex-wrap: wrap; gap: 8px; }
+.studio-hero-canvas[data-view="Desktop"] .front-portrait-window[data-screen="desktop"], .studio-hero-canvas[data-view="Mobile"] .front-portrait-window[data-screen="mobile"] { display: block; }
+.studio-hero-canvas[data-view="Desktop"] .front-portrait-window[data-screen="mobile"], .studio-hero-canvas[data-view="Mobile"] .front-portrait-window[data-screen="desktop"] { display: none; }

@@ -19,6 +19,7 @@ model Article {
   category         String
   executiveSummary String
   content          String
+  authors          Json?
   coverImageUrl    String?
   pdfUrl           String?
   pdfTitle         String?

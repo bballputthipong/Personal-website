@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { saveLife } from '@/app/actions/life'
 import { emptyJournal, lifeCategories, lifeRatios, lifeTypes, type Journal, type LifeMedia } from '@/lib/life-journal'
+import { CropImageInput, ImageCropQueue } from '@/components/admin/CropImageInput'
 import { LifeTile } from '@/components/life/LifeCard'
 import { LifeViewerBody } from '@/components/life/LifeViewer'
 
@@ -41,6 +42,8 @@ export default function AdminLifeForm({ initial, id, published }: { initial?: Jo
     dirty.current = true
     setPost((previous) => ({ ...previous, ...value }))
   }
+
+  const [droppedImages, setDroppedImages] = useState<File[]>([])
 
   async function upload(files: File[], kind: 'image' | 'video' | 'poster') {
     if (!files.length || uploadLock.current || pending) return
@@ -111,15 +114,23 @@ export default function AdminLifeForm({ initial, id, published }: { initial?: Jo
         {post.type === 'TEXT' ? <label>Text body<textarea rows={6} maxLength={10000} value={post.textBody} onChange={(e) => change({ textBody: e.target.value })} /></label> : <>
           <div className="life-drop" onDragOver={(event) => event.preventDefault()} onDrop={(event) => {
             event.preventDefault()
-            void upload(Array.from(event.dataTransfer.files), post.type === 'VIDEO' ? 'video' : 'image')
+            const files = Array.from(event.dataTransfer.files)
+            if (post.type === 'VIDEO') void upload(files, 'video')
+            else if (files.length && files.length + post.media.length <= 10 && files.every((file) => images.split(',').includes(file.type) && file.size <= 25 * 1024 * 1024)) setDroppedImages(files)
+            else void upload(files, 'image')
           }}>
-            <label>{post.type === 'IMAGE' ? `Images (${post.media.length}/10)` : 'Video'}<input type="file" multiple={post.type === 'IMAGE'} accept={post.type === 'IMAGE' ? images : videos} onChange={(event) => {
-              void upload(Array.from(event.target.files || []), post.type === 'VIDEO' ? 'video' : 'image')
-              event.target.value = ''
-            }} /></label>
+            {post.type === 'IMAGE' ? <label>Images ({post.media.length}/10)<CropImageInput multiple accept={images} onPick={(files) => void upload(files, 'image')} /></label> :
+              <label>Video<input type="file" accept={videos} onChange={(event) => {
+                void upload(Array.from(event.target.files || []), 'video')
+                event.target.value = ''
+              }} /></label>}
+            {droppedImages.length > 0 && <ImageCropQueue files={droppedImages} onCancel={() => setDroppedImages([])} onComplete={(files) => {
+              setDroppedImages([])
+              void upload(files, 'image')
+            }} />}
           </div>
           {post.type === 'VIDEO' && <>
-            <label>Video poster<input type="file" accept={images} onChange={(event) => { void upload(Array.from(event.target.files || []), 'poster'); event.target.value = '' }} /></label>
+            <label>Video poster<CropImageInput accept={images} onPick={(files) => void upload(files, 'poster')} /></label>
             {post.poster && <button type="button" className="text-link" onClick={() => change({ poster: '' })}>Remove poster</button>}
           </>}
           {post.media.map((item, index) => <div className="life-upload-row" key={item.id}>
