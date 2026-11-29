@@ -1,8 +1,9 @@
 'use client'
 
 import { Node, mergeAttributes } from '@tiptap/core'
-import { ReactNodeViewRenderer, NodeViewWrapper } from '@tiptap/react'
-import { useState, useEffect, useRef } from 'react'
+import { ReactNodeViewRenderer, NodeViewWrapper, type NodeViewProps } from '@tiptap/react'
+import { useState } from 'react'
+import ArticleHtmlEmbed from '@/components/article/ArticleHtmlEmbed'
 import { Code2, X, Eye, Pencil, ChevronLeft } from 'lucide-react'
 
 // ─── Shared design tokens (injected into every template) ─────────────────────
@@ -327,7 +328,7 @@ export const HtmlBoxExtension = Node.create({
 })
 
 // ─── NodeView ─────────────────────────────────────────────────────────────────
-function HtmlBoxNodeView({ node, updateAttributes, deleteNode }: any) {
+function HtmlBoxNodeView({ node, updateAttributes, deleteNode }: NodeViewProps) {
     const hasContent = !!node.attrs.html
     const [step, setStep] = useState<'gallery' | 'edit' | 'preview'>(hasContent ? 'preview' : 'gallery')
     const [html, setHtml] = useState(node.attrs.html || '')
@@ -335,40 +336,6 @@ function HtmlBoxNodeView({ node, updateAttributes, deleteNode }: any) {
     const [height, setHeight] = useState(node.attrs.height || '580')
     const [eyebrow, setEyebrow] = useState('')
     const [title, setTitle] = useState('')
-
-    // Inject auto-resize script into iframe and always use iframe
-    const toIframeSrc = (h: string, id: string): string => {
-        const script = `<script>(function(){
-  function send(){
-    var h=Math.max(document.body.scrollHeight,document.documentElement.scrollHeight,document.body.offsetHeight);
-    window.parent.postMessage({type:'iframe-resize',id:'${id}',height:h},'*');}
-  window.addEventListener('load',send);
-  if(typeof ResizeObserver!=='undefined')new ResizeObserver(send).observe(document.body);
-  [200,600,1200,2000].forEach(function(t){setTimeout(send,t);});
-}());<\/script>`
-        const overrideCss = `<style>body{margin:0!important;padding:0!important;}</style>`
-        const t = h.trim().toLowerCase()
-        if (t.startsWith('<!doctype') || t.startsWith('<html')) {
-            return h
-                .replace(/<head>/i, '<head>' + overrideCss)
-                .replace(/<\/body>/i, script + '</body>')
-        }
-        return `<!DOCTYPE html><html><head><meta charset="UTF-8"><style>body{margin:0;padding:0;}</style></head><body>${h}${script}</body></html>`
-    }
-
-    const iframeId = useRef(`hb-${Math.random().toString(36).slice(2)}`)
-    const frame = useRef<HTMLIFrameElement>(null)
-    const [iframeHeight, setIframeHeight] = useState(Number(height) || 300)
-
-    useEffect(() => {
-        const handler = (e: MessageEvent) => {
-            if (e.source === frame.current?.contentWindow && e.data?.type === 'iframe-resize' && e.data.id === iframeId.current && Number.isFinite(e.data.height) && e.data.height > 20) {
-                setIframeHeight(e.data.height)
-            }
-        }
-        window.addEventListener('message', handler)
-        return () => window.removeEventListener('message', handler)
-    }, [])
 
     const pickTemplate = (tpl: Template) => {
         const generated = tpl.html(eyebrow || undefined, title || undefined)
@@ -455,7 +422,7 @@ function HtmlBoxNodeView({ node, updateAttributes, deleteNode }: any) {
                                 <input type="number" value={height} onChange={e => setHeight(e.target.value)} style={{ ...inputStyle, width: 90 }} onClick={e => e.stopPropagation()} />
                             </div>
                         </div>
-                        <label style={labelStyle}>HTML Source</label>
+                        <label style={labelStyle}>HTML or SVG source</label>
                         <textarea
                             value={html}
                             onChange={e => setHtml(e.target.value)}
@@ -471,14 +438,7 @@ function HtmlBoxNodeView({ node, updateAttributes, deleteNode }: any) {
 
                 {/* ── Step 3: Preview ── */}
                 {step === 'preview' && (
-                    <iframe
-                        ref={frame}
-                        key={iframeId.current}
-                        srcDoc={toIframeSrc(html, iframeId.current)}
-                        sandbox="allow-scripts"
-                        style={{ width: '100%', height: iframeHeight, border: 'none', display: 'block', transition: 'height 0.2s ease' }}
-                        title={label}
-                    />
+                    <ArticleHtmlEmbed rawHtml={html} label={label} initialHeight={Number(height) || 300} />
                 )}
             </div>
         </NodeViewWrapper>
